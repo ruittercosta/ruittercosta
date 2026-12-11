@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfólio Ruitter Costa</title>
+<meta name="description" content="Portfólio técnico de Ruitter Sousa Costa: fiscalização de obras de saneamento, recursos hídricos e rodovias.">
+<!--PF_DATA-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--font-anthropic-sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-anthropic-serif:"Source Serif 4",Georgia,serif;
+--color-fg:#1d2430;--color-fg-muted:#5f6b7a;--color-bg:#f6f8fb;--color-panel:#ffffff;--color-border-line:#e1e6ee;--color-ok:#1f8a4c;--color-bad:#c0392b;
+--cds-font-size-caption:12px;--cds-font-size-body:14px;--cds-font-size-heading:16px;--cds-font-size-title:30px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:14px;--cds-gap-lg:24px;--cds-pad-xs:4px;--cds-pad-sm:8px;--cds-pad-md:14px;--cds-pad-lg:18px;--cds-radius:10px;
+--cds-chart-grid:#e8ecf2;--cds-chart-axis:#b8c0cc;--cds-chart-muted:#c3cad5;--cds-text-secondary:#5f6b7a;--cds-surface-popover:#ffffff;--cds-border:#d5dbe4;
+--cds-shadow-popover:0 6px 20px rgba(20,30,50,.12);--cds-dur-slow:.3s}
+html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:14px}
+#dash-root{padding:24px max(16px,3vw) 48px}
+.dash-skeleton{color:transparent}
+[hidden]{display:none!important}
+</style>
+<script src="d3.min.js"></script>
+<script>
+(function(){
+  const DATA={}; let READY=false;
+  const calcs={}, cache={}, subs=[];
+  function rows(id){ if(id in DATA) return DATA[id]; if(!(id in cache)){ const c=calcs[id]; cache[id]=c.fn(...c.inputs.map(rows)); } return cache[id]; }
+  window.dash={
+    colors:['#E8833A','#3B82C4','#64748B','#2E9E6B','#9B59B6','#D4A017','#C0392B','#16A085'],
+    calc(id,o){calcs[id]=o;},
+    loader(){}, setLink(){}, params(){return {};}, setParams(){}, resetParams(){}, refresh(){},
+    data(id){ if(!READY) return {status:'loading', data:[], columns:[], meta:[], refreshing:false}; try{ return {status:'ok', data:rows(id), columns:[], meta:[], refreshing:false}; }catch(e){ console.error(id,e); return {status:'error', data:[], message:String(e)}; } },
+    onData(fn){ subs.push(fn); }
+  };
+  function run(){ subs.forEach(f=>{ try{f();}catch(e){console.error(e);} }); }
+  async function load(){ if(window.__PF_DATA__){ Object.assign(DATA, window.__PF_DATA__); } else { const r=await fetch('dados.json',{cache:'no-cache'}); Object.assign(DATA, await r.json()); } READY=true; }
+  document.addEventListener('DOMContentLoaded',async ()=>{ try{ await load(); }catch(e){ console.error(e); } run(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(run); setTimeout(run,1200); let t; window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(run,150);}); });
+})();
+</script>
+</head><body><div id="dash-root">
+<style>
+.pf { font-family: var(--font-anthropic-sans); display: flex; flex-direction: column; gap: var(--cds-gap-lg); max-width: 1200px; margin-inline: auto; }
+.pf-hero { display: flex; flex-direction: column; gap: var(--cds-gap-xs); padding-block: var(--cds-pad-sm); }
+.pf-eyebrow { font-size: var(--cds-font-size-caption); letter-spacing: .08em; text-transform: uppercase; color: var(--color-fg-muted); }
+.pf-name { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 2.4rem; line-height: 1.1; margin: 0; text-wrap: balance; }
+.pf-role { font-size: var(--cds-font-size-body); color: var(--color-fg-muted); margin: 0; }
+.pf-take { font-size: var(--cds-font-size-heading); margin: var(--cds-gap-sm) 0 0; max-width: 62ch; line-height: 1.45; }
+.pf-take b, .pf b { font-weight: 600; }
+.pf-tabs { display: flex; gap: var(--cds-gap-xs); flex-wrap: wrap; border-bottom: 1px solid var(--color-border-line); }
+.pf-tab { font: inherit; font-size: var(--cds-font-size-body); background: none; border: 0; border-bottom: 2px solid transparent; padding: var(--cds-pad-sm) var(--cds-pad-md); color: var(--color-fg-muted); cursor: pointer; margin-bottom: -1px; }
+.pf-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: 500; }
+.pf-tab:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.pf-page { display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+.pf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: var(--cds-gap-md); }
+.pf-kpi { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+.pf-kpi-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pf-kpi-value { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.pf-kpi-value small { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); color: var(--color-fg-muted); margin-left: .25rem; }
+.pf-kpi-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--cds-gap-md); }
+.pf-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+.pf-card h2, .pf-card h3 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.pf-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+.pf-section-title { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-sm) 0 0; }
+.pf-chart { position: relative; min-height: 220px; }
+.pf-legend { display: flex; gap: var(--cds-gap-md); flex-wrap: wrap; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pf-legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.pf-sw { width: .65rem; height: .65rem; border-radius: 2px; display: inline-block; }
+.pf-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+.pf-tip .pf-tip-h { color: var(--cds-text-secondary); margin-bottom: 2px; }
+.pf-obras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--cds-gap-md); }
+.pf-obra { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.pf-obra-top { display: flex; justify-content: space-between; gap: var(--cds-gap-sm); align-items: flex-start; }
+.pf-mg { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.pf-obra h3 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.pf-obra-mun { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pf-pill { font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 1px 8px; white-space: nowrap; color: var(--color-ok); }
+.pf-obra-big { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.pf-obra-big small { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-left: .25rem; }
+.pf-split { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--cds-chart-grid); }
+.pf-split i { display: block; height: 100%; }
+.pf-dl { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--cds-gap-md); font-size: var(--cds-font-size-caption); margin: 0; }
+.pf-dl dt { color: var(--color-fg-muted); white-space: nowrap; display: flex; align-items: center; gap: 4px; min-width: 0; }
+.pf-dl dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.pf-docs { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pf-tablebox { max-height: 30rem; overflow: auto; }
+.pf-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.pf-table th { position: sticky; top: 0; background: var(--color-panel); text-align: left; font-weight: 500; color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.pf-table th button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.pf-table td { padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.pf-table .num { text-align: right; }
+.pf-search { font: inherit; font-size: var(--cds-font-size-body); padding: 6px 10px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); max-width: 20rem; width: 100%; }
+.pf-row { display: flex; gap: var(--cds-gap-sm); align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.pf-timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--cds-gap-md); }
+.pf-step { border-top: 3px solid var(--cds-chart-muted); padding-top: var(--cds-pad-sm); display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+.pf-step.now { border-top-color: var(--color-ok); }
+.pf-step-when { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: .06em; }
+.pf-step h3 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+.pf-step p { margin: 0; font-size: var(--cds-font-size-body); line-height: 1.5; }
+.pf-quals { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 4px; font-size: var(--cds-font-size-body); }
+.pf-fail { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: inherit; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pf-fail::before { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: var(--color-bad); }
+[data-dash-source-state=empty] { color: transparent; }
+[data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+@media (max-width: 640px) { .pf-name { font-size: 1.9rem; } .pf-hide-sm { display: none; } .pf-obra-big { font-size: 1.5rem; } .pf-tab { padding: var(--cds-pad-sm) var(--cds-pad-sm); } }
+.pf-fin { display: inline-block; font-size: 10px; font-weight: 600; line-height: 1; padding: 2px 5px; border-radius: 999px; color: var(--color-ok); border: 1px solid var(--color-ok); flex: none; }
+</style>
+
+<div class="pf">
+  <header class="pf-hero" id="topo">
+    <span class="pf-eyebrow">Portfólio técnico</span>
+    <h1 class="pf-name">Ruitter Sousa Costa</h1>
+    <p class="pf-role">Técnico em Edificações · CRT/SP Ativo · Fiscalização de obras de infraestrutura em rodovias, recursos hídricos e saneamento</p>
+    <p class="pf-take" id="pf-take">
+      Já fiscalizou <b data-source="kpis" data-field="rede_km" class="dash-skeleton">-</b> km de redes de água e esgoto em
+      <b data-source="kpis" data-field="obras" class="dash-skeleton">-</b> obras da Sabesp, além de
+      <b data-source="kpis" data-field="servicos" class="dash-skeleton">-</b> serviços de monitoração rodoviária em
+      <b data-source="kpis" data-field="concessoes" class="dash-skeleton">-</b> concessões em
+      <b data-source="kpis" data-field="estados" class="dash-skeleton">-</b> unidades da federação e de
+      <b data-source="recursos_hidricos" data-field="qtd" data-where="id=barragens" class="dash-skeleton">-</b> barragens para a SP Águas.
+    </p>
+  </header>
+
+  <nav class="pf-tabs" role="tablist" aria-label="Seções do portfólio">
+    <button class="pf-tab" role="tab" id="visao-geral" data-page="p-geral" aria-selected="true">Visão geral</button>
+    <button class="pf-tab" role="tab" id="saneamento" data-page="p-san" aria-selected="false">Saneamento</button>
+    <button class="pf-tab" role="tab" id="recursos-hidricos" data-page="p-rh" aria-selected="false">Recursos hídricos</button>
+    <button class="pf-tab" role="tab" id="rodovias" data-page="p-rod" aria-selected="false">Rodovias</button>
+    <button class="pf-tab" role="tab" id="trajetoria" data-page="p-traj" aria-selected="false">Trajetória</button>
+  </nav>
+
+  <!-- VISÃO GERAL -->
+  <section class="pf-page" id="p-geral" role="tabpanel" aria-labelledby="visao-geral">
+    <div class="pf-kpis" id="kpis">
+      <div class="pf-kpi"><span class="pf-kpi-label">Rede fiscalizada</span><span class="pf-kpi-value"><span data-source="kpis" data-field="rede_km" class="dash-skeleton">-</span><small>km</small></span><span class="pf-kpi-note">Água e esgoto · projetos aprovados</span></div>
+      <div class="pf-kpi"><span class="pf-kpi-label">Obras de saneamento</span><span class="pf-kpi-value"><span data-source="kpis" data-field="obras" class="dash-skeleton">-</span></span><span class="pf-kpi-note"><span data-source="kpis" data-field="municipios">-</span> municípios · Sabesp</span></div>
+      <div class="pf-kpi"><span class="pf-kpi-label">Obras finalizadas</span><span class="pf-kpi-value"><span data-source="kpis" data-field="finalizadas" class="dash-skeleton">-</span></span><span class="pf-kpi-note">Saneamento · Sabesp</span></div>
+      <div class="pf-kpi"><span class="pf-kpi-label">Barragens fiscalizadas</span><span class="pf-kpi-value"><span data-source="recursos_hidricos" data-field="qtd" data-where="id=barragens" class="dash-skeleton">-</span></span><span class="pf-kpi-note">SP Águas · DBBT</span></div>
+      <div class="pf-kpi"><span class="pf-kpi-label">Usos de outorga fiscalizados</span><span class="pf-kpi-value"><span data-source="recursos_hidricos" data-field="qtd" data-where="id=outorgas" class="dash-skeleton">-</span></span><span class="pf-kpi-note">SP Águas · DBBT</span></div>
+      <div class="pf-kpi"><span class="pf-kpi-label">Serviços rodoviários</span><span class="pf-kpi-value"><span data-source="kpis" data-field="servicos" class="dash-skeleton">-</span></span><span class="pf-kpi-note">Todos concluídos</span></div>
+      <div class="pf-kpi"><span class="pf-kpi-label">Concessões atendidas</span><span class="pf-kpi-value"><span data-source="kpis" data-field="concessoes" class="dash-skeleton">-</span></span><span class="pf-kpi-note">ANTT, DER/SP e privadas</span></div>
+      <div class="pf-kpi"><span class="pf-kpi-label">UFs com atuação</span><span class="pf-kpi-value"><span data-source="kpis" data-field="estados" class="dash-skeleton">-</span></span><span class="pf-kpi-note">Estados e Distrito Federal</span></div>
+    </div>
+
+    <div class="pf-grid">
+      <div class="pf-card" id="card-rede-obra">
+        <h2>Rede por obra de saneamento</h2>
+        <p class="pf-note">Extensão de projeto, em metros, por sistema.</p>
+        <div class="pf-legend"><span><i class="pf-sw" id="sw-esg"></i>Esgoto</span><span><i class="pf-sw" id="sw-agu"></i>Água (rede + adutora)</span></div>
+        <div class="pf-chart" id="ch-obra" data-source="san_obra"></div>
+      </div>
+      <div class="pf-card" id="card-ano">
+        <h2>Serviços rodoviários por ano</h2>
+        <p class="pf-note">Quantidade de levantamentos e supervisões entregues.</p>
+        <div class="pf-chart" id="ch-ano" data-source="rod_ano"></div>
+      </div>
+    </div>
+    <div class="pf-card" id="card-uf">
+      <h2>Serviços por estado</h2>
+      <p class="pf-note">Um serviço em concessão que cruza vários estados conta em cada um deles.</p>
+      <div class="pf-chart" id="ch-uf" data-source="rod_estado"></div>
+    </div>
+  </section>
+
+  <!-- SANEAMENTO -->
+  <section class="pf-page" id="p-san" role="tabpanel" aria-labelledby="saneamento" hidden>
+    <div>
+      <h2 class="pf-section-title">Universalização Lote 02 · Sabesp</h2>
+      <p class="pf-note">Fiscalização técnica e de SST, medição, mapeamento de riscos, análise de projetos e liberação de frentes.</p>
+    </div>
+    <div class="pf-obras" id="obras" data-source="san_obra"></div>
+    <div class="pf-grid">
+      <div class="pf-card" id="card-material">
+        <h2>Tubulação por material</h2>
+        <p class="pf-note">Metros de tubo previstos nos projetos.</p>
+        <div class="pf-chart" id="ch-mat" data-source="san_material" style="min-height:160px"></div>
+      </div>
+      <div class="pf-card" id="card-pav">
+        <h2>Tipo de pavimento sobre a vala</h2>
+        <p class="pf-note">Define recomposição asfáltica e cuidados de SST na frente de obra.</p>
+        <div class="pf-chart" id="ch-pav" data-source="san_pav" style="min-height:160px"></div>
+      </div>
+    </div>
+    <div class="pf-card" id="card-san-tabela">
+      <div class="pf-row"><h2>Quadro resumo dos projetos</h2></div>
+      <p class="pf-note">Extensão de cada rede, metros por material e por tipo de pavimento, conforme os quadros resumo das plantas aprovadas.</p>
+      <div class="pf-tablebox">
+        <table class="pf-table" id="tb-san" data-source="saneamento" data-row-key="id">
+          <thead><tr>
+            <th data-field="obra">Obra</th>
+            <th data-field="componente">Componente</th>
+            <th data-field="extensao_m" class="num">Extensão (m)</th>
+            <th data-field="pvc_m" class="num pf-hide-sm">PVC (m)</th>
+            <th data-field="pvco_m" class="num pf-hide-sm">PVC-O (m)</th>
+            <th data-field="fofo_m" class="num pf-hide-sm">FoFo (m)</th>
+            <th data-field="pead_m" class="num pf-hide-sm">PEAD (m)</th>
+            <th data-field="asfalto_m" class="num pf-hide-sm">Asfalto (m)</th>
+            <th data-field="terra_m" class="num pf-hide-sm">Terra (m)</th>
+            <th data-field="aereo_m" class="num pf-hide-sm">Aéreo (m)</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECURSOS HÍDRICOS -->
+  <section class="pf-page" id="p-rh" role="tabpanel" aria-labelledby="recursos-hidricos" hidden>
+    <div>
+      <h2 class="pf-section-title">Fiscalização de barragens e outorgas · SP Águas</h2>
+      <p class="pf-note">Diretoria da Bacia do Baixo Tietê (DBBT), que reúne as UGHRIs 13 (Tietê/Jacaré), 16 (Tietê/Batalha) e 19 (Baixo Tietê). Vistorias de segurança de barragens e de usos de recursos hídricos outorgados, com análise e elaboração de PSB (Plano de Segurança de Barragens) e estudos hidrológicos.</p>
+    </div>
+    <div class="pf-kpis">
+      <div class="pf-kpi"><span class="pf-kpi-label">Barragens fiscalizadas</span><span class="pf-kpi-value"><span data-source="recursos_hidricos" data-field="qtd" data-where="id=barragens" class="dash-skeleton">-</span></span><span class="pf-kpi-note">Período <span data-source="recursos_hidricos" data-field="periodo" data-where="id=barragens">-</span></span></div>
+      <div class="pf-kpi"><span class="pf-kpi-label">Usos de outorga fiscalizados</span><span class="pf-kpi-value"><span data-source="recursos_hidricos" data-field="qtd" data-where="id=outorgas" class="dash-skeleton">-</span></span><span class="pf-kpi-note">Período <span data-source="recursos_hidricos" data-field="periodo" data-where="id=outorgas">-</span></span></div>
+      <div class="pf-kpi"><span class="pf-kpi-label">Total de fiscalizações</span><span class="pf-kpi-value"><span data-source="rh_total" data-field="total" class="dash-skeleton">-</span></span><span class="pf-kpi-note">Barragens + outorgas</span></div>
+    </div>
+    <div class="pf-card" id="card-rh">
+      <h2>Fiscalizações por tipo</h2>
+      <p class="pf-note">Quantidade fiscalizada para a SP Águas.</p>
+      <div class="pf-chart" id="ch-rh" data-source="recursos_hidricos" style="min-height:90px"></div>
+    </div>
+  </section>
+
+  <!-- RODOVIAS -->
+  <section class="pf-page" id="p-rod" role="tabpanel" aria-labelledby="rodovias" hidden>
+    <div>
+      <h2 class="pf-section-title">Fiscalização de obra rodoviária</h2>
+    </div>
+    <div class="pf-card" id="card-marginais" data-source="obras_rodoviarias">
+      <div class="pf-obra-top">
+        <div><h3 class="pf-mg" data-source="obras_rodoviarias" data-field="obra" data-row="0">-</h3>
+        <div class="pf-obra-mun"><span data-source="obras_rodoviarias" data-field="concessionaria" data-row="0">-</span> · <span data-source="obras_rodoviarias" data-field="rodovia" data-row="0">-</span> · <span data-source="obras_rodoviarias" data-field="periodo" data-row="0">-</span></div></div>
+      </div>
+      <div class="pf-kpis">
+        <div><span class="pf-kpi-label">Trecho</span><div class="pf-obra-big">km <span data-source="obras_rodoviarias" data-field="km_inicio" data-row="0">-</span> a <span data-source="obras_rodoviarias" data-field="km_fim" data-row="0">-</span></div></div>
+        <div><span class="pf-kpi-label">Pistas</span><div class="pf-obra-big" data-source="obras_rodoviarias" data-field="pistas" data-row="0">-</div></div>
+      </div>
+      <p class="pf-note" data-source="obras_rodoviarias" data-field="disciplinas" data-row="0">-</p>
+    </div>
+    <div>
+      <h2 class="pf-section-title">Monitoração, fiscalização e supervisão rodoviária</h2>
+      <p class="pf-note">Levantamentos de campo e supervisão em concessões federais (ANTT) e estaduais (DER/SP), todos concluídos.</p>
+    </div>
+    <div class="pf-grid">
+      <div class="pf-card" id="card-servico">
+        <h2>Serviços por tipo</h2>
+        <p class="pf-note">Quantidade de contratos/concessões atendidos em cada tipo de levantamento.</p>
+        <div class="pf-chart" id="ch-serv" data-source="rod_servico"></div>
+      </div>
+      <div class="pf-card" id="card-empresa">
+        <h2>Empresas</h2>
+        <p class="pf-note">Por quem os serviços foram executados.</p>
+        <div class="pf-tablebox">
+          <table class="pf-table" id="tb-emp" data-source="rod_empresa" data-row-key="empresa">
+            <thead><tr><th data-field="empresa">Empresa</th><th data-field="servicos" class="num">Serviços</th><th data-field="periodo">Período</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="pf-card" id="card-conc">
+      <div class="pf-row"><h2>Concessões</h2><input class="pf-search" id="q-conc" type="search" placeholder="Buscar concessão ou estado" aria-label="Buscar concessão"></div>
+      <div class="pf-tablebox">
+        <table class="pf-table" id="tb-conc" data-source="rod_conc" data-row-key="concessao">
+          <thead><tr>
+            <th data-field="concessao"><button data-sort="concessao">Concessão</button></th>
+            <th data-field="servicos" class="num"><button data-sort="servicos">Serviços</button></th>
+            <th data-field="km" class="num"><button data-sort="km">Extensão (km)</button></th>
+            <th data-field="estados">Estados</th>
+            <th data-field="anos" class="pf-hide-sm">Anos</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="pf-card" id="card-lista">
+      <div class="pf-row"><h2>Todos os serviços</h2><input class="pf-search" id="q-serv" type="search" placeholder="Buscar serviço, concessão, empresa…" aria-label="Buscar serviço"></div>
+      <div class="pf-tablebox">
+        <table class="pf-table" id="tb-serv" data-source="rodovias" data-row-key="item">
+          <thead><tr>
+            <th data-field="item">Item</th>
+            <th data-field="servico">Serviço</th>
+            <th data-field="concessao">Concessão</th>
+            <th data-field="empresa" class="pf-hide-sm">Empresa</th>
+            <th data-field="ano" class="num">Ano</th>
+            <th data-field="estados" class="pf-hide-sm">UF</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRAJETÓRIA -->
+  <section class="pf-page" id="p-traj" role="tabpanel" aria-labelledby="trajetoria" hidden>
+    <div class="pf-card">
+      <h2>Linha do tempo</h2>
+      <div class="pf-timeline" id="timeline" data-source="trajetoria"></div>
+    </div>
+    <div class="pf-grid">
+      <div class="pf-card">
+        <h2>Formação e registros</h2>
+        <ul class="pf-quals">
+          <li>Técnico em Edificações, CRT/SP Ativo</li>
+          <li>Técnico em Segurança do Trabalho</li>
+          <li>Engenharia Civil (bacharelado), em curso na Uninter</li>
+          <li>Segurança do Trabalho (graduação), em curso</li>
+        </ul>
+      </div>
+      <div class="pf-card">
+        <h2>Competências</h2>
+        <ul class="pf-quals">
+          <li>Fiscalização de obras e conformidade técnica</li>
+          <li>SST em frentes de obra e mapeamento de riscos</li>
+          <li>Medição, RDO e acompanhamento de contrato</li>
+          <li>Análise de projetos de SES/SAA · AutoCAD</li>
+          <li>Inspeção e monitoração rodoviária (drenagem, sinalização, faixa de domínio)</li>
+          <li>Segurança de barragens (PSB) e estudos hidrológicos</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ---------- calculations ---------- */
+dash.calc('kpis', {
+  inputs: ['saneamento', 'rodovias'],
+  title: 'Números do portfólio',
+  description: 'Soma da rede de saneamento fiscalizada e contagem de obras (e obras finalizadas), serviços, concessões e estados.',
+  fn: (saneamento, rodovias) => {
+    const uf = new Set();
+    rodovias.forEach((r) => String(r.estados || '').split(',').map((s) => s.trim()).filter(Boolean).forEach((s) => uf.add(s)));
+    const sum = (k) => saneamento.reduce((a, r) => a + Number(r[k] || 0), 0);
+    return [{
+      rede_km: Math.round(sum('extensao_m') / 10) / 100,
+      obras: new Set(saneamento.map((r) => r.obra)).size,
+      municipios: new Set(saneamento.map((r) => r.municipio)).size,
+      finalizadas: (() => { const m = new Map(); saneamento.forEach((r) => m.set(r.obra, (m.get(r.obra) ?? true) && r.situacao === 'Finalizado')); return [...m.values()].filter(Boolean).length; })(),
+      servicos: rodovias.length,
+      concessoes: new Set(rodovias.map((r) => r.concessao)).size,
+      estados: uf.size,
+    }];
+  },
+});
+
+dash.calc('san_obra', {
+  inputs: ['saneamento'],
+  title: 'Rede por obra',
+  description: 'Extensão de esgoto e água, metros por material e por tipo de pavimento, somados por obra.',
+  fn: (saneamento) => {
+    const m = new Map();
+    saneamento.forEach((r) => {
+      const o = m.get(r.obra) || { obra: r.obra, municipio: r.municipio, esgoto_m: 0, agua_m: 0, total_m: 0, pvc_m: 0, pvco_m: 0, fofo_m: 0, pead_m: 0, asfalto_m: 0, terra_m: 0, aereo_m: 0, pav_ni_m: 0, pend: 0, esg_n: 0, esg_f: 0, agu_n: 0, agu_f: 0 };
+      const e = Number(r.extensao_m);
+      if (r.sistema === 'Esgoto') o.esgoto_m += e; else o.agua_m += e;
+      const fin = r.situacao === 'Finalizado';
+      if (r.sistema === 'Esgoto') { o.esg_n++; if (fin) o.esg_f++; } else { o.agu_n++; if (fin) o.agu_f++; }
+      o.total_m += e;
+      ['pvc_m', 'pvco_m', 'fofo_m', 'pead_m', 'asfalto_m', 'terra_m', 'aereo_m'].forEach((k) => { o[k] += Number(r[k] || 0); });
+      if (String(r.extensao_m ?? '').trim() === '') o.pend++;
+      else if (['asfalto_m', 'terra_m', 'aereo_m'].every((k) => String(r[k] ?? '').trim() === '')) o.pav_ni_m += e;
+      m.set(r.obra, o);
+    });
+    const r2 = (x) => Math.round(x * 100) / 100;
+    return [...m.values()].map((o) => ({ ...o, esgoto_m: r2(o.esgoto_m), agua_m: r2(o.agua_m), total_m: r2(o.total_m), pvc_m: r2(o.pvc_m), pvco_m: r2(o.pvco_m), fofo_m: r2(o.fofo_m), pead_m: r2(o.pead_m), asfalto_m: r2(o.asfalto_m), terra_m: r2(o.terra_m), aereo_m: r2(o.aereo_m), pav_ni_m: r2(o.pav_ni_m), esg_fin: o.esg_n > 0 && o.esg_f === o.esg_n, agu_fin: o.agu_n > 0 && o.agu_f === o.agu_n }))
+      .sort((a, b) => b.total_m - a.total_m);
+  },
+});
+
+dash.calc('san_material', {
+  inputs: ['saneamento'],
+  title: 'Tubulação por material',
+  description: 'Metros de tubo por material, somados de todos os projetos.',
+  fn: (saneamento) => {
+    const s = (k) => Math.round(saneamento.reduce((a, r) => a + Number(r[k] || 0), 0) * 100) / 100;
+    return [
+      { material: 'PVC', metros: s('pvc_m') },
+      { material: 'PVC-O (adutora)', metros: s('pvco_m') },
+      { material: 'Ferro fundido', metros: s('fofo_m') },
+      { material: 'PEAD', metros: s('pead_m') },
+    ].sort((a, b) => b.metros - a.metros);
+  },
+});
+
+dash.calc('san_pav', {
+  inputs: ['saneamento'],
+  title: 'Pavimento sobre a vala',
+  description: 'Metros de trecho em asfalto, terra e aéreo, somados de todos os projetos; trechos cujo projeto não informa o pavimento aparecem à parte.',
+  fn: (saneamento) => {
+    const s = (k) => Math.round(saneamento.reduce((a, r) => a + Number(r[k] || 0), 0) * 100) / 100;
+    const ni = Math.round(saneamento.filter((r) => String(r.extensao_m ?? '').trim() !== '' && ['asfalto_m', 'terra_m', 'aereo_m'].every((k) => String(r[k] ?? '').trim() === '')).reduce((a, r) => a + Number(r.extensao_m), 0) * 100) / 100;
+    return [{ tipo: 'Asfalto', metros: s('asfalto_m') }, { tipo: 'Terra', metros: s('terra_m') }, { tipo: 'Aéreo', metros: s('aereo_m') }, { tipo: 'Não informado', metros: ni }];
+  },
+});
+
+dash.calc('rod_servico', {
+  inputs: ['rodovias'],
+  title: 'Serviços por tipo',
+  description: 'Quantidade de serviços rodoviários por tipo de levantamento.',
+  fn: (rodovias) => {
+    const m = new Map();
+    rodovias.forEach((r) => m.set(r.servico, (m.get(r.servico) || 0) + 1));
+    return [...m].map(([servico, qtd]) => ({ servico, qtd })).sort((a, b) => b.qtd - a.qtd);
+  },
+});
+
+dash.calc('rod_ano', {
+  inputs: ['rodovias'],
+  title: 'Serviços por ano',
+  description: 'Quantidade de serviços rodoviários por ano de execução.',
+  fn: (rodovias) => {
+    const m = new Map();
+    rodovias.forEach((r) => m.set(String(r.ano), (m.get(String(r.ano)) || 0) + 1));
+    return [...m].map(([ano, qtd]) => ({ ano, qtd })).sort((a, b) => a.ano.localeCompare(b.ano));
+  },
+});
+
+dash.calc('rod_estado', {
+  inputs: ['rodovias'],
+  title: 'Serviços por estado',
+  description: 'Quantidade de serviços que passam por cada estado (um serviço pode contar em mais de um).',
+  fn: (rodovias) => {
+    const m = new Map();
+    rodovias.forEach((r) => String(r.estados || '').split(',').map((s) => s.trim()).filter(Boolean).forEach((uf) => m.set(uf, (m.get(uf) || 0) + 1)));
+    return [...m].map(([uf, qtd]) => ({ uf, qtd })).sort((a, b) => b.qtd - a.qtd || a.uf.localeCompare(b.uf));
+  },
+});
+
+dash.calc('rod_empresa', {
+  inputs: ['rodovias'],
+  title: 'Serviços por empresa',
+  description: 'Quantidade de serviços e período por empresa executora.',
+  fn: (rodovias) => {
+    const m = new Map();
+    rodovias.forEach((r) => { const g = m.get(r.empresa) || []; g.push(Number(r.ano)); m.set(r.empresa, g); });
+    return [...m].map(([empresa, anos]) => {
+      const a = Math.min(...anos), b = Math.max(...anos);
+      return { empresa, servicos: anos.length, periodo: a === b ? String(a) : a + ' a ' + b };
+    }).sort((x, y) => y.servicos - x.servicos);
+  },
+});
+
+dash.calc('rod_conc', {
+  inputs: ['rodovias'],
+  title: 'Concessões atendidas',
+  description: 'Serviços, extensão mais citada, estados e anos por concessão.',
+  fn: (rodovias) => {
+    const m = new Map();
+    rodovias.forEach((r) => { const g = m.get(r.concessao) || []; g.push(r); m.set(r.concessao, g); });
+    return [...m].map(([concessao, v]) => {
+      const uf = new Set();
+      v.forEach((r) => String(r.estados || '').split(',').map((s) => s.trim()).filter(Boolean).forEach((s) => uf.add(s)));
+      const kc = new Map();
+      v.forEach((r) => kc.set(Number(r.extensao_km), (kc.get(Number(r.extensao_km)) || 0) + 1));
+      const km = [...kc].sort((a, b) => b[1] - a[1])[0][0];
+      const anos = v.map((r) => Number(r.ano));
+      const a = Math.min(...anos), b = Math.max(...anos);
+      return { concessao, servicos: v.length, km, estados: [...uf].sort().join(', '), anos: a === b ? String(a) : a + ' a ' + b };
+    }).sort((x, y) => y.servicos - x.servicos || x.concessao.localeCompare(y.concessao));
+  },
+});
+
+dash.calc('rh_total', {
+  inputs: ['recursos_hidricos'],
+  title: 'Total de fiscalizações SP Águas',
+  description: 'Soma de barragens e usos de outorga fiscalizados.',
+  fn: (recursos_hidricos) => [{ total: recursos_hidricos.reduce((a, r) => a + Number(r.qtd), 0) }],
+});
+
+/* ---------- helpers ---------- */
+const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+const nf2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nf3 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+const nf1 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+const COL = () => ({ esg: '#E8833A', agu: '#3B82C4', neu: '#64748B' });
+
+function failOrWait(el, st) {
+  el.replaceChildren();
+  if (st === 'error' || st === 'connect' || st === 'declined' || st === 'missing') {
+    el.classList.remove('dash-skeleton');
+    const d = document.createElement('div'); d.className = 'pf-fail'; d.textContent = 'Falha ao carregar'; el.append(d);
+  } else el.classList.add('dash-skeleton');
+}
+
+function tipFor(box) {
+  let t = box.querySelector('.pf-tip');
+  if (!t) { t = document.createElement('div'); t.className = 'pf-tip'; t.hidden = true; box.append(t); }
+  return t;
+}
+function showTip(box, tip, event, head, lines) {
+  tip.replaceChildren();
+  const h = document.createElement('div'); h.className = 'pf-tip-h'; h.textContent = head; tip.append(h);
+  lines.forEach(([color, name, val]) => {
+    const l = document.createElement('div');
+    if (color) { const s = document.createElement('i'); s.className = 'pf-sw'; s.style.background = color; s.style.marginRight = '6px'; l.append(s); }
+    l.append(document.createTextNode(name ? name + ': ' + val : val));
+    tip.append(l);
+  });
+  tip.hidden = false;
+  const r = box.getBoundingClientRect();
+  let x = event.clientX - r.left + 12, y = event.clientY - r.top + 12;
+  const w = tip.offsetWidth, hgt = tip.offsetHeight;
+  if (x + w > r.width) x = Math.max(0, event.clientX - r.left - w - 12);
+  if (y + hgt > r.height) y = Math.max(0, event.clientY - r.top - hgt - 12);
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+
+function measure(svg, texts) {
+  const t = svg.append('text').attr('font-size', '12px').style('font-family', 'var(--font-anthropic-sans)');
+  let w = 0;
+  texts.forEach((s) => { t.text(s); w = Math.max(w, t.node().getComputedTextLength()); });
+  t.remove();
+  return w;
+}
+
+/* horizontal bars; keys = [{key, name, color}] stacked */
+function hbar(el, rows, labelKey, keys, fmt, unit) {
+  el.querySelectorAll('svg').forEach((s) => s.remove());
+  const W = el.clientWidth || 600;
+  const probe = d3.select(el).append('svg').attr('width', 10).attr('height', 10);
+  const rawLab = measure(probe, rows.map((r) => r[labelKey])) + 10;
+  probe.remove();
+  const stacked = rawLab > W * 0.45;
+  const rowH = stacked ? 44 : 30;
+  const H = rows.length * rowH + 8;
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  const labW = stacked ? 0 : rawLab;
+  const totals = rows.map((r) => keys.reduce((a, k) => a + Number(r[k.key]), 0));
+  const valW = measure(svg, totals.map((v) => fmt(v))) + 24;
+  const x = d3.scaleLinear([0, d3.max(totals) || 1], [labW, Math.max(labW + 10, W - valW)]);
+  const band = d3.scaleBand(rows.map((r, i) => i), [4, H - 4]).paddingInner(0.25);
+  const barH = stacked ? Math.min(16, band.bandwidth() * 0.45) : band.bandwidth();
+  const by = (i) => stacked ? band(i) + band.bandwidth() - barH : band(i);
+  const box = el; const tip = tipFor(box);
+  rows.forEach((r, i) => {
+    const g = svg.append('g');
+    if (stacked) g.append('text').attr('x', 0).attr('y', by(i) - 5).attr('font-size', '12px').attr('fill', 'var(--color-fg)').text(r[labelKey]);
+    else g.append('text').attr('x', labW - 8).attr('y', band(i) + barH / 2).attr('dy', '.35em').attr('text-anchor', 'end')
+      .attr('font-size', '12px').attr('fill', 'var(--color-fg)').text(r[labelKey]);
+    let acc = 0;
+    keys.forEach((k) => {
+      const v = Number(r[k.key]);
+      if (v > 0) g.append('rect').attr('x', x(acc)).attr('y', by(i)).attr('height', barH)
+        .attr('width', Math.max(1, x(acc + v) - x(acc))).attr('rx', keys.length > 1 ? 2 : 4).attr('fill', k.color);
+      acc += v;
+    });
+    g.append('text').attr('x', x(acc) + 6).attr('y', by(i) + barH / 2).attr('dy', '.35em')
+      .attr('font-size', '12px').attr('fill', 'var(--color-fg-muted)').style('font-variant-numeric', 'tabular-nums').text(fmt(acc));
+    g.append('rect').attr('x', 0).attr('y', band(i) - 3).attr('width', W).attr('height', band.bandwidth() + 6).attr('fill', 'transparent')
+      .on('mousemove', (ev) => showTip(box, tip, ev, r[labelKey], keys.length > 1
+        ? keys.map((k) => [k.color, k.name, fmt(Number(r[k.key])) + unit]).concat([[null, 'Total', fmt(acc) + unit]])
+        : [[null, null, fmt(acc) + unit]]))
+      .on('mouseleave', () => { tip.hidden = true; });
+  });
+  el.style.minHeight = H + 'px';
+}
+
+/* vertical bars */
+function vbar(el, rows, labelKey, valKey, color, unit) {
+  el.querySelectorAll('svg').forEach((s) => s.remove());
+  const W = el.clientWidth || 600, H = 220, m = { t: 20, b: 26, l: 8, r: 8 };
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  const x = d3.scaleBand(rows.map((r) => r[labelKey]), [m.l, W - m.r]).padding(0.3);
+  const y = d3.scaleLinear([0, d3.max(rows, (r) => Number(r[valKey])) || 1], [H - m.b, m.t]).nice();
+  const bw = Math.min(40, x.bandwidth()); const off = (x.bandwidth() - bw) / 2;
+  y.ticks(4).forEach((t) => svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(t)).attr('y2', y(t)).attr('stroke', 'var(--cds-chart-grid)'));
+  const tip = tipFor(el);
+  rows.forEach((r) => {
+    const v = Number(r[valKey]);
+    svg.append('rect').attr('x', x(r[labelKey]) + off).attr('width', bw).attr('y', y(v)).attr('height', Math.max(1, y(0) - y(v))).attr('rx', 4).attr('fill', color)
+      .on('mousemove', (ev) => showTip(el, tip, ev, r[labelKey], [[null, null, nf0.format(v) + unit]]))
+      .on('mouseleave', () => { tip.hidden = true; });
+    svg.append('text').attr('x', x(r[labelKey]) + x.bandwidth() / 2).attr('y', y(v) - 6).attr('text-anchor', 'middle').attr('font-size', '12px')
+      .attr('fill', 'var(--color-fg)').style('font-variant-numeric', 'tabular-nums').text(nf0.format(v));
+    svg.append('text').attr('x', x(r[labelKey]) + x.bandwidth() / 2).attr('y', H - 8).attr('text-anchor', 'middle').attr('font-size', '12px')
+      .attr('fill', 'var(--color-fg-muted)').text(r[labelKey]);
+  });
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', 'var(--cds-chart-axis)');
+}
+
+function fillTable(tb, rows, cols, keyCol, filter) {
+  const body = tb.querySelector('tbody');
+  body.replaceChildren();
+  rows.filter(filter || (() => true)).forEach((r) => {
+    const tr = document.createElement('tr');
+    tr.dataset.key = r[keyCol];
+    cols.forEach(([k, f, cls]) => {
+      const td = document.createElement('td');
+      if (cls) td.className = cls;
+      td.textContent = f ? f(r[k]) : r[k];
+      tr.append(td);
+    });
+    body.append(tr);
+  });
+}
+
+/* ---------- tabs ---------- */
+const tabs = [...document.querySelectorAll('.pf-tab')];
+function openTab(btn, link) {
+  tabs.forEach((b) => {
+    const on = b === btn;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    document.getElementById(b.dataset.page).hidden = !on;
+  });
+  if (link) dash.setLink(btn.id);
+  draw();
+}
+tabs.forEach((b) => b.addEventListener('click', () => openTab(b, true)));
+
+/* ---------- sorting + search state ---------- */
+const state = { concSort: 'servicos', concDir: -1, qConc: '', qServ: '' };
+document.querySelectorAll('#tb-conc [data-sort]').forEach((b) => b.addEventListener('click', () => {
+  const k = b.dataset.sort;
+  state.concDir = state.concSort === k ? -state.concDir : (k === 'concessao' ? 1 : -1);
+  state.concSort = k;
+  draw();
+}));
+document.getElementById('q-conc').addEventListener('input', (e) => { state.qConc = e.target.value.toLowerCase(); draw(); });
+document.getElementById('q-serv').addEventListener('input', (e) => { state.qServ = e.target.value.toLowerCase(); draw(); });
+
+/* ---------- drawing ---------- */
+function setText(sel, st, val) {
+  document.querySelectorAll(sel).forEach((el) => {
+    if (st === 'ok') { el.classList.remove('dash-skeleton'); el.textContent = val; }
+    else { el.textContent = '-'; if (st === 'loading') el.classList.add('dash-skeleton'); else el.classList.remove('dash-skeleton'); }
+  });
+}
+
+function draw() {
+  const c = COL();
+  document.getElementById('sw-esg').style.background = c.esg;
+  document.getElementById('sw-agu').style.background = c.agu;
+
+  const k = dash.data('kpis');
+  const kr = k.status === 'ok' ? k.data[0] : {};
+  ['rede_km', 'obras', 'municipios', 'finalizadas', 'servicos', 'concessoes', 'estados'].forEach((f) => {
+    setText(`[data-source="kpis"][data-field="${f}"]`, k.status, f === 'rede_km' ? nf2.format(kr[f] ?? 0) : nf0.format(kr[f] ?? 0));
+  });
+
+  const rh = dash.data('recursos_hidricos');
+  ['barragens', 'outorgas'].forEach((id) => {
+    const row = rh.status === 'ok' ? rh.data.find((r) => r.id === id) : null;
+    setText(`[data-source="recursos_hidricos"][data-field="qtd"][data-where="id=${id}"]`, rh.status, row ? nf0.format(Number(row.qtd)) : '-');
+    setText(`[data-source="recursos_hidricos"][data-field="periodo"][data-where="id=${id}"]`, rh.status, row ? row.periodo : '-');
+  });
+  const rt = dash.data('rh_total');
+  setText('[data-source="rh_total"][data-field="total"]', rt.status, rt.status === 'ok' ? nf0.format(rt.data[0].total) : '-');
+
+  const vis = (id) => !document.getElementById(id).hidden;
+
+  if (vis('p-rh')) {
+    const er = document.getElementById('ch-rh');
+    if (rh.status === 'ok') { er.classList.remove('dash-skeleton'); er.querySelector('.pf-fail')?.remove(); hbar(er, rh.data, 'atividade', [{ key: 'qtd', name: 'Fiscalizações', color: c.agu }], (v) => nf0.format(v), ''); }
+    else failOrWait(er, rh.status);
+  }
+
+  if (vis('p-geral')) {
+    const so = dash.data('san_obra');
+    const el = document.getElementById('ch-obra');
+    if (so.status === 'ok') { el.classList.remove('dash-skeleton'); el.querySelector('.pf-fail')?.remove();
+      hbar(el, so.data, 'obra', [{ key: 'esgoto_m', name: 'Esgoto', color: c.esg }, { key: 'agua_m', name: 'Água', color: c.agu }], (v) => nf0.format(v), ' m');
+    } else failOrWait(el, so.status);
+
+    const ra = dash.data('rod_ano'); const ea = document.getElementById('ch-ano');
+    if (ra.status === 'ok') { ea.classList.remove('dash-skeleton'); ea.querySelector('.pf-fail')?.remove(); vbar(ea, ra.data, 'ano', 'qtd', c.neu, ' serviços'); }
+    else failOrWait(ea, ra.status);
+
+    const re = dash.data('rod_estado'); const eu = document.getElementById('ch-uf');
+    if (re.status === 'ok') { eu.classList.remove('dash-skeleton'); eu.querySelector('.pf-fail')?.remove(); vbar(eu, re.data, 'uf', 'qtd', c.neu, ' serviços'); }
+    else failOrWait(eu, re.status);
+  }
+
+  if (vis('p-san')) {
+    const so = dash.data('san_obra'); const box = document.getElementById('obras');
+    if (so.status === 'ok') {
+      box.classList.remove('dash-skeleton');
+      box.replaceChildren();
+      so.data.forEach((o, i) => {
+        const card = document.createElement('article'); card.className = 'pf-obra'; card.id = 'obra-' + i;
+        const mk = (tag, field, text, cls) => { const e = document.createElement(tag); if (field) { e.dataset.source = 'san_obra'; e.dataset.field = field; e.dataset.row = String(i); } if (cls) e.className = cls; e.textContent = text; return e; };
+        const top = document.createElement('div'); top.className = 'pf-obra-top';
+        const tl = document.createElement('div');
+        tl.append(mk('h3', 'obra', o.obra), mk('div', 'municipio', o.municipio + ' / SP', 'pf-obra-mun'));
+        const pill = document.createElement('span'); pill.className = 'pf-pill'; const allFin = (o.esg_n === 0 || o.esg_fin) && (o.agu_n === 0 || o.agu_fin); pill.textContent = allFin ? 'Finalizado' : 'Em fiscalização'; if (allFin) pill.classList.add('pf-pill-fin');
+        top.append(tl, pill);
+        const big = document.createElement('div'); big.className = 'pf-obra-big';
+        big.append(mk('span', 'total_m', nf2.format(o.total_m)));
+        const sm = document.createElement('small'); sm.textContent = 'm de rede'; big.append(sm);
+        const split = document.createElement('div'); split.className = 'pf-split';
+        [['esgoto_m', c.esg], ['agua_m', c.agu]].forEach(([f, col]) => { if (o[f] > 0) { const b = document.createElement('i'); b.style.width = (o[f] / o.total_m * 100) + '%'; b.style.background = col; split.append(b); } });
+        const dl = document.createElement('dl'); dl.className = 'pf-dl';
+        const add = (label, field, text, fin) => { const dt = document.createElement('dt'); dt.textContent = label; if (fin) { const t = document.createElement('span'); t.className = 'pf-fin'; t.textContent = 'Finalizado'; dt.append(' ', t); } dl.append(dt, mk('dd', field, text)); };
+        if (o.esgoto_m > 0) add('Esgoto', 'esgoto_m', nf2.format(o.esgoto_m) + ' m');
+        if (o.agua_m > 0) add('Água', 'agua_m', nf2.format(o.agua_m) + ' m');
+        if (o.pend > 0) add('Extensão', null, 'a confirmar (' + o.pend + (o.pend > 1 ? ' redes' : ' rede') + ')');
+        [['pvc_m', 'Tubo PVC'], ['pvco_m', 'Tubo PVC-O'], ['fofo_m', 'Tubo ferro fundido'], ['pead_m', 'Tubo PEAD']].forEach(([f, l]) => { if (o[f] > 0) add(l, f, nf2.format(o[f]) + ' m'); });
+        [['asfalto_m', 'Trecho em asfalto'], ['terra_m', 'Trecho em terra'], ['aereo_m', 'Trecho aéreo'], ['pav_ni_m', 'Pavimento não informado']].forEach(([f, l]) => { if (o[f] > 0) add(l, f, nf2.format(o[f]) + ' m'); });
+        card.append(top, big, split, dl);
+        box.append(card);
+      });
+    } else failOrWait(box, so.status);
+
+    const sm = dash.data('san_material'); const em = document.getElementById('ch-mat');
+    if (sm.status === 'ok') { em.classList.remove('dash-skeleton'); em.querySelector('.pf-fail')?.remove(); hbar(em, sm.data.filter((r) => r.metros > 0), 'material', [{ key: 'metros', name: 'Metros', color: c.neu }], (v) => nf0.format(v) + ' m', ''); }
+    else failOrWait(em, sm.status);
+
+    const sp = dash.data('san_pav'); const ep = document.getElementById('ch-pav');
+    if (sp.status === 'ok') { ep.classList.remove('dash-skeleton'); ep.querySelector('.pf-fail')?.remove(); hbar(ep, sp.data.filter((r) => r.metros > 0), 'tipo', [{ key: 'metros', name: 'Metros', color: c.neu }], (v) => nf0.format(v) + ' m', ''); }
+    else failOrWait(ep, sp.status);
+
+    const sa = dash.data('saneamento'); const tb = document.getElementById('tb-san');
+    if (sa.status === 'ok') {
+      const n2 = (v) => Number(v) > 0 ? nf2.format(Number(v)) : '-';
+      const n0 = (v) => Number(v) > 0 ? nf0.format(Number(v)) : '-';
+      fillTable(tb, sa.data, [['obra'], ['componente'], ['extensao_m', (v) => String(v ?? '').trim() === '' ? 'a confirmar' : n2(v), 'num'],
+        ['pvc_m', n2, 'num pf-hide-sm'], ['pvco_m', n2, 'num pf-hide-sm'], ['fofo_m', n2, 'num pf-hide-sm'], ['pead_m', n2, 'num pf-hide-sm'], ['asfalto_m', n2, 'num pf-hide-sm'], ['terra_m', n2, 'num pf-hide-sm'], ['aereo_m', n2, 'num pf-hide-sm']], 'id');
+    }
+  }
+
+  if (vis('p-rod')) {
+    const ob = dash.data('obras_rodoviarias');
+    const o0 = ob.status === 'ok' ? ob.data[0] : null;
+    ['obra', 'concessionaria', 'rodovia', 'periodo', 'pistas', 'disciplinas', 'km_inicio', 'km_fim'].forEach((f) => {
+      setText(`[data-source="obras_rodoviarias"][data-field="${f}"]`, ob.status, o0 ? String(o0[f]) : '-');
+    });
+    const rs = dash.data('rod_servico'); const es = document.getElementById('ch-serv');
+    if (rs.status === 'ok') { es.classList.remove('dash-skeleton'); es.querySelector('.pf-fail')?.remove(); hbar(es, rs.data, 'servico', [{ key: 'qtd', name: 'Serviços', color: c.neu }], (v) => nf0.format(v), ' serviços'); }
+    else failOrWait(es, rs.status);
+
+    const re = dash.data('rod_empresa');
+    if (re.status === 'ok') fillTable(document.getElementById('tb-emp'), re.data, [['empresa'], ['servicos', (v) => nf0.format(v), 'num'], ['periodo']], 'empresa');
+
+    const rc = dash.data('rod_conc');
+    if (rc.status === 'ok') {
+      const rows = [...rc.data].sort((a, b) => {
+        const A = a[state.concSort], B = b[state.concSort];
+        return (typeof A === 'number' ? A - B : String(A).localeCompare(String(B))) * state.concDir;
+      });
+      document.querySelectorAll('#tb-conc th').forEach((th) => th.removeAttribute('aria-sort'));
+      const th = document.querySelector(`#tb-conc th[data-field="${state.concSort}"]`);
+      if (th) th.setAttribute('aria-sort', state.concDir > 0 ? 'ascending' : 'descending');
+      fillTable(document.getElementById('tb-conc'), rows, [['concessao'], ['servicos', (v) => nf0.format(v), 'num'], ['km', (v) => nf1.format(v), 'num'], ['estados'], ['anos', null, 'pf-hide-sm']], 'concessao',
+        (r) => !state.qConc || (r.concessao + ' ' + r.estados).toLowerCase().includes(state.qConc));
+    }
+
+    const rv = dash.data('rodovias');
+    if (rv.status === 'ok') fillTable(document.getElementById('tb-serv'), rv.data, [['item'], ['servico'], ['concessao'], ['empresa', null, 'pf-hide-sm'], ['ano', null, 'num'], ['estados', null, 'pf-hide-sm']], 'item',
+      (r) => !state.qServ || [r.servico, r.concessao, r.empresa, r.estados, r.ano].join(' ').toLowerCase().includes(state.qServ));
+  }
+
+  if (vis('p-traj')) {
+    const tj = dash.data('trajetoria'); const tl = document.getElementById('timeline');
+    if (tj.status === 'ok') {
+      tl.classList.remove('dash-skeleton');
+      tl.replaceChildren();
+      [...tj.data].sort((a, b) => Number(a.ordem) - Number(b.ordem)).forEach((s) => {
+        const i = tj.data.indexOf(s);
+        const d = document.createElement('div'); d.className = 'pf-step' + (/atual/i.test(s.periodo) ? ' now' : '');
+        const mk = (tag, field, text, cls) => { const e = document.createElement(tag); e.dataset.source = 'trajetoria'; e.dataset.field = field; e.dataset.row = String(i); if (cls) e.className = cls; e.textContent = text; return e; };
+        d.append(mk('span', 'periodo', s.periodo, 'pf-step-when'), mk('h3', 'area', s.area), mk('p', 'papel', s.papel), mk('p', 'clientes', 'Clientes: ' + s.clientes, 'pf-note'), mk('p', 'detalhe', s.detalhe));
+        tl.append(d);
+      });
+    } else failOrWait(tl, tj.status);
+  }
+}
+
+dash.onData(draw);
+
+const named = document.getElementById(location.hash.slice(1));
+if (named && named.classList.contains('pf-tab')) openTab(named, false);
+</script>
+
+</div></body></html>
