@@ -107,6 +107,22 @@ ul.q{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-
 #modal .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);gap:12px}
 #modal .bar button{font:inherit;background:transparent;color:var(--hi);border:1px solid #2E3845;border-radius:8px;padding:6px 12px;cursor:pointer}
 #bigmap{flex:1}
+.ugmap{display:flex;flex-wrap:wrap;gap:32px;align-items:center}
+.ugsvg{flex:1 1 460px;min-width:0}
+.ugsvg svg{width:100%;height:auto;display:block;overflow:visible}
+.ugsvg path{fill:transparent;stroke:url(#ugAzul);stroke-width:1.4;stroke-linejoin:round;cursor:pointer;transition:fill .2s;outline:none}
+.ugsvg path:hover,.ugsvg path:focus{fill:rgba(142,187,227,.12)}
+.ugsvg path.on{fill:url(#ugOuro)}
+.ugsvg path.on:hover,.ugsvg path.on:focus{fill:url(#ugOuro);stroke-width:2.2}
+.ugsvg text{font:500 11px Inter,sans-serif;fill:#A9B1BC;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.ugsvg text.on{fill:#14110D;font-weight:700}
+.ugside{flex:1 1 220px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.ugname{font-family:Fraunces,serif;font-weight:300;font-size:26px;color:var(--hi);min-height:2.4em;line-height:1.2}
+.ugname.on{color:var(--cu)}
+.uglist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--mut2)}
+.uglist b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:10px;vertical-align:-1px;background:var(--cu-g)}
+.uglegend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.uglegend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:8px;vertical-align:middle;background:var(--agu-g);box-shadow:0 0 6px #8EBBE3}
 .svcs{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .svcs li{font-size:12px;color:#C9CFD7;border:1px solid #2E3845;border-radius:999px;padding:3px 10px}
 .csub{font-size:13px;color:var(--mut2);line-height:1.5;margin:-4px 0 0}
@@ -173,6 +189,9 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-block:32px 48px;
   <main id="p-rh" class="page" hidden>
     <div class="sec-h"><div><span class="mono">02 · RECURSOS HÍDRICOS</span><h2 class="serif">Barragens e outorgas · SP Águas</h2><p class="note">Diretoria da Bacia do Baixo Tietê (DBBT), que reúne as UGHRIs 13 (Tietê/Jacaré), 16 (Tietê/Batalha) e 19 (Baixo Tietê). Vistorias de segurança de barragens e de usos de recursos hídricos outorgados, com análise e elaboração de PSB (Plano de Segurança de Barragens) e estudos hidrológicos.</p></div></div>
     <section class="kpis" id="kpis-rh"></section>
+    <div class="panel" style="margin-bottom:20px"><h3>UGRHIs de atuação</h3><p class="note">Diretoria da Bacia do Baixo Tietê (DBBT), SP Águas. Em dourado, as UGRHIs onde atuei.</p>
+      <div class="ugmap"><div id="mapa-ug" class="ugsvg"></div><div class="ugside"><div id="ug-info" class="ugname"></div><ul class="uglist" id="ug-list"></ul><div class="uglegend"><span><i></i>Limites das 22 UGRHIs</span></div></div></div>
+      <p class="note" style="font-size:11px">Limites: DataGEO, Governo do Estado de São Paulo.</p></div>
     <div class="panel"><h3>Fiscalizações por tipo</h3><p class="note">Quantidade fiscalizada para a SP Águas.</p><div class="hbar" id="ch-rh"></div></div>
   </main>
 
@@ -368,6 +387,8 @@ function recursos() {
   const tot = rh.reduce((a, r) => a + Number(r.qtd), 0);
   $('kpis-rh').innerHTML = rh.map((r) => '<div><strong>' + nf0.format(r.qtd) + '</strong><span>' + esc(r.atividade) + ' · ' + esc(r.periodo) + '</span></div>').join('') + '<div><strong>' + nf0.format(tot) + '</strong><span>total de fiscalizações</span></div>';
   hbar($('ch-rh'), rh, 'atividade', [{ key: 'qtd', color: 'var(--agu-g)' }], (v) => nf0.format(v));
+  $('ch-rh').querySelectorAll('.r').forEach((r) => { if (/outorga/i.test(r.title)) r.querySelectorAll('i').forEach((i) => { i.style.background = 'var(--esg-g)'; }); });
+  mapaUG();
 }
 function rodovias() {
   const o = (D.obras_rodoviarias || [])[0];
@@ -395,6 +416,46 @@ function rodovias() {
   $('q-conc').addEventListener('input', (e) => { st.q = e.target.value.toLowerCase(); drawC(); });
   $('q-serv').addEventListener('input', (e) => { st.s = e.target.value.toLowerCase(); drawS(); });
   drawC(); drawS(); cardsConc(R);
+}
+const UG_URLS = ['ugrhi.json', 'https://ruittercosta.com.br/portfolio/ugrhi.json'];
+const UG_ATU = [13, 16, 19];
+const UG_NOMES = { 1: 'Mantiqueira', 2: 'Paraíba do Sul', 3: 'Litoral Norte', 4: 'Pardo', 5: 'Piracicaba/Capivari/Jundiaí', 6: 'Alto Tietê', 7: 'Baixada Santista', 8: 'Sapucaí/Grande', 9: 'Mogi-Guaçu', 10: 'Tietê/Sorocaba', 11: 'Ribeira de Iguape/Litoral Sul', 12: 'Baixo Pardo/Grande', 13: 'Tietê/Jacaré', 14: 'Alto Paranapanema', 15: 'Turvo/Grande', 16: 'Tietê/Batalha', 17: 'Médio Paranapanema', 18: 'São José dos Dourados', 19: 'Baixo Tietê', 20: 'Aguapeí', 21: 'Peixe', 22: 'Pontal do Paranapanema' };
+function decPoly3(str) {
+  const out = []; let i = 0, lat = 0, lon = 0;
+  while (i < str.length) {
+    for (const k of [0, 1]) { let r = 0, sh = 0, b; do { b = str.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32); const d = r & 1 ? ~(r >> 1) : r >> 1; if (k) lon += d; else lat += d; }
+    out.push([lat / 1e3, lon / 1e3]);
+  }
+  return out;
+}
+async function mapaUG() {
+  const el = $('mapa-ug'); let G = null;
+  for (const u of UG_URLS) { try { const r = await fetch(u); if (r.ok) { G = await r.json(); break; } } catch (e) { /* tenta o próximo */ } }
+  if (!G) { el.innerHTML = '<p class="note">Mapa indisponível no momento.</p>'; return; }
+  const k = Math.cos(22.5 * Math.PI / 180), S = 100;
+  const P = ([la, lo]) => [lo * k * S, -la * S];
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const U = G.map((u) => {
+    const rings = u.r.map((s) => decPoly3(s).map(P));
+    rings.flat().forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
+    const big = rings.reduce((a, b) => (b.length > a.length ? b : a), []);
+    const c = big.reduce((a, [x, y]) => [a[0] + x / big.length, a[1] + y / big.length], [0, 0]);
+    return { c: u.c, rings, ctr: c };
+  });
+  const pad = 8, vb = [x0 - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2].map((v) => v.toFixed(1)).join(' ');
+  const d = (rs) => rs.map((r) => 'M' + r.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join('L') + 'Z').join('');
+  const nome = (c) => 'UGRHI ' + c + ' · ' + UG_NOMES[c];
+  el.innerHTML = '<svg viewBox="' + vb + '" role="img" aria-label="Mapa das UGRHIs do Estado de São Paulo">' +
+    '<defs><linearGradient id="ugOuro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE7C6"/><stop offset=".45" stop-color="#F0CFA0"/><stop offset="1" stop-color="#C99A62"/></linearGradient>' +
+    '<linearGradient id="ugAzul" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8F5FF"/><stop offset=".5" stop-color="#8EBBE3"/><stop offset="1" stop-color="#5C8AB8"/></linearGradient>' +
+    '<filter id="ugGlow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
+    '<g filter="url(#ugGlow)">' + U.map((u) => '<path d="' + d(u.rings) + '" data-c="' + u.c + '" class="' + (UG_ATU.includes(u.c) ? 'on' : '') + '" tabindex="0"><title>' + esc(nome(u.c)) + '</title></path>').join('') + '</g>' +
+    U.map((u) => '<text x="' + u.ctr[0].toFixed(1) + '" y="' + u.ctr[1].toFixed(1) + '" class="' + (UG_ATU.includes(u.c) ? 'on' : '') + '">' + u.c + '</text>').join('') + '</svg>';
+  const info = $('ug-info');
+  const show = (c) => { info.textContent = nome(c); info.classList.toggle('on', UG_ATU.includes(c)); };
+  show(UG_ATU[0]);
+  el.querySelectorAll('path').forEach((p) => { const c = Number(p.dataset.c); p.addEventListener('mouseenter', () => show(c)); p.addEventListener('focus', () => show(c)); p.addEventListener('click', () => show(c)); });
+  $('ug-list').innerHTML = UG_ATU.map((c) => '<li><b></b>' + esc(nome(c)) + '</li>').join('');
 }
 const CONC_URLS = ['concessoes.json', 'https://ruittercosta.com.br/portfolio/concessoes.json'];
 function decPoly(str) {
