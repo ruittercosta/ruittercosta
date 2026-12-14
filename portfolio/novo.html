@@ -322,7 +322,7 @@ function geral() {
   const rh = Object.fromEntries(D.recursos_hidricos.map((r) => [r.id, Number(r.qtd)]));
   const uf = new Set(); D.rodovias.forEach((r) => String(r.estados).split(',').forEach((s) => s.trim() && uf.add(s.trim())));
   const conc = new Set(D.rodovias.map((r) => r.concessao)).size;
-  $('kpis').innerHTML = [[nTipo(obras), 'obras de saneamento'], [nTipo(obras.filter((o) => o.fin)), 'obras finalizadas'], [rh.barragens, 'barragens fiscalizadas'], [rh.outorgas, 'usos de outorga'], [D.rodovias.length, 'serviços rodoviários'], [conc, 'concessões em ' + uf.size + ' UFs']]
+  $('kpis').innerHTML = [[nTipo(obras), 'obras de saneamento'], [rh.barragens, 'barragens fiscalizadas'], [rh.outorgas, 'usos de outorga'], [D.rodovias.length, 'serviços rodoviários'], [conc, 'concessões em ' + uf.size + ' UFs']]
     .map(([v, t]) => '<div><strong>' + nf0.format(v) + '</strong><span>' + t + '</span></div>').join('');
   hbar($('ch-obra'), obras, 'obra', [{ key: 'esgoto_m', color: 'var(--esg-g)' }, { key: 'agua_m', color: 'var(--agu-g)' }], (v) => nf0.format(v));
   const ano = new Map(); D.rodovias.forEach((r) => ano.set(String(r.ano), (ano.get(String(r.ano)) || 0) + 1));
