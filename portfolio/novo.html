@@ -137,6 +137,7 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-block:32px 48px;
         <div style="display:flex;align-items:baseline;gap:10px"><span class="serif" id="km" style="font-size:96px;line-height:1;color:var(--hi)">-</span><span style="font-size:20px;color:var(--mut)">km</span></div>
         <div class="split" id="kmsplit" style="margin-top:12px"></div>
         <div class="legend"><span><b style="background:var(--esg)"></b>Esgoto</span><span><b style="background:var(--agu)"></b>Água</span><span id="kmnote"></span></div>
+        <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:16px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="serif" id="kmrod" style="font-size:44px;line-height:1;color:var(--hi)">-</span><span style="font-size:14px;color:var(--mut)">km de rodovias monitorados</span></div>
       </div>
     </section>
     <section class="kpis" id="kpis"></section>
@@ -305,6 +306,7 @@ function geral() {
   const esg = san.filter((r) => r.sistema === 'Esgoto').reduce((a, r) => a + Number(r.extensao_m || 0), 0);
   $('km').textContent = nf2.format(Math.round(tot / 10) / 100);
   $('kmsplit').innerHTML = '<div style="width:' + (esg / tot * 100) + '%;background:var(--esg)"></div><div style="width:' + ((tot - esg) / tot * 100) + '%;background:var(--agu)"></div>';
+  $('kmrod').textContent = nf0.format(Math.round(D.rodovias.reduce((a, r) => a + Number(r.extensao_km || 0), 0) / 1000)) + ' mil';
   $('kmnote').textContent = obras.length + ' obras · ' + new Set(san.map((r) => r.municipio)).size + ' municípios';
   const rh = Object.fromEntries(D.recursos_hidricos.map((r) => [r.id, Number(r.qtd)]));
   const uf = new Set(); D.rodovias.forEach((r) => String(r.estados).split(',').forEach((s) => s.trim() && uf.add(s.trim())));
