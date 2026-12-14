@@ -316,11 +316,13 @@ function geral() {
   $('km').textContent = nf2.format(Math.round(tot / 10) / 100);
   $('kmsplit').innerHTML = '<div style="width:' + (esg / tot * 100) + '%;background:var(--esg)"></div><div style="width:' + ((tot - esg) / tot * 100) + '%;background:var(--agu)"></div>';
   $('kmrod').textContent = nf0.format(Math.round(D.rodovias.reduce((a, r) => a + Number(r.extensao_km || 0), 0) / 1000)) + ' mil';
-  $('kmnote').textContent = obras.length + ' obras · ' + new Set(san.map((r) => r.municipio)).size + ' municípios';
+  const nTipo = (l) => l.reduce((a, o) => a + (o.esgoto_m > 0 ? 1 : 0) + (o.agua_m > 0 ? 1 : 0), 0);
+  const nEsg = obras.filter((o) => o.esgoto_m > 0).length, nAgu = obras.filter((o) => o.agua_m > 0).length;
+  $('kmnote').textContent = nTipo(obras) + ' obras (' + nEsg + ' de esgoto e ' + nAgu + ' de água) · ' + new Set(san.map((r) => r.municipio)).size + ' municípios';
   const rh = Object.fromEntries(D.recursos_hidricos.map((r) => [r.id, Number(r.qtd)]));
   const uf = new Set(); D.rodovias.forEach((r) => String(r.estados).split(',').forEach((s) => s.trim() && uf.add(s.trim())));
   const conc = new Set(D.rodovias.map((r) => r.concessao)).size;
-  $('kpis').innerHTML = [[obras.length, 'obras de saneamento'], [obras.filter((o) => o.fin).length, 'obras finalizadas'], [rh.barragens, 'barragens fiscalizadas'], [rh.outorgas, 'usos de outorga'], [D.rodovias.length, 'serviços rodoviários'], [conc, 'concessões em ' + uf.size + ' UFs']]
+  $('kpis').innerHTML = [[nTipo(obras), 'obras de saneamento'], [nTipo(obras.filter((o) => o.fin)), 'obras finalizadas'], [rh.barragens, 'barragens fiscalizadas'], [rh.outorgas, 'usos de outorga'], [D.rodovias.length, 'serviços rodoviários'], [conc, 'concessões em ' + uf.size + ' UFs']]
     .map(([v, t]) => '<div><strong>' + nf0.format(v) + '</strong><span>' + t + '</span></div>').join('');
   hbar($('ch-obra'), obras, 'obra', [{ key: 'esgoto_m', color: 'var(--esg)' }, { key: 'agua_m', color: 'var(--agu)' }], (v) => nf0.format(v));
   const ano = new Map(); D.rodovias.forEach((r) => ano.set(String(r.ano), (ano.get(String(r.ano)) || 0) + 1));
