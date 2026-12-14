@@ -11,10 +11,10 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-:root{--bg:#0E1217;--panel:#121820;--line:#222B36;--fg:#E7E2DA;--hi:#F3EEE6;--mut:#8E97A3;--mut2:#A9B1BC;--cu:#D9A46C;--esg:#E8833A;--agu:#3B82C4;--neu:#7D8A99;--ok:#7BC59A}
+:root{--bg:#0E1217;--panel:#121820;--line:#222B36;--fg:#E7E2DA;--hi:#F3EEE6;--mut:#8E97A3;--mut2:#A9B1BC;--cu:#E09F67;--esg:#E09F67;--agu:#8EBBE3;--neu:#7D8A99;--ok:#7BC59A}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif}
-a{color:var(--cu)}a:hover{color:#F0C58F}
+a{color:var(--cu)}a:hover{color:#EDBB8C}
 .wrap{max-width:1200px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
 .serif{font-family:Fraunces,Georgia,serif;font-weight:300}
 .mono{font-family:'JetBrains Mono',monospace;letter-spacing:.14em;font-size:12px;color:var(--cu)}
@@ -273,7 +273,7 @@ function porObra(rows) {
 /* ---------- mapas ---------- */
 function camadas(map) { L.tileLayer(SAT, { maxZoom: 19, attribution: 'Imagens © Esri' }).addTo(map); L.tileLayer(LBL, { maxZoom: 19, opacity: .8 }).addTo(map); }
 function marcador(map, o) {
-  const cor = o.esgoto_m > 0 && o.agua_m > 0 ? '#D9A46C' : (o.esgoto_m > 0 ? '#E8833A' : '#3B82C4');
+  const cor = o.esgoto_m > 0 && o.agua_m > 0 ? '#E09F67' : (o.esgoto_m > 0 ? '#E09F67' : '#8EBBE3');
   if (o.loc.tipo === 'obra') L.circle([o.loc.lat, o.loc.lon], { radius: 260, color: cor, weight: 2, fillOpacity: .12 }).addTo(map);
   L.circleMarker([o.loc.lat, o.loc.lon], { radius: 7, color: '#FFFFFF', weight: 2, fillColor: cor, fillOpacity: 1 }).addTo(map);
 }
@@ -444,11 +444,11 @@ function camadaConc(map, o) {
   if (o.g.linhas) {
     const ls = o.g.linhas.map(decPoly);
     L.polyline(ls, { color: '#0E1217', weight: 7, opacity: .7 }).addTo(map);
-    const pl = L.polyline(ls, { color: '#E8833A', weight: 4, opacity: 1 }).addTo(map);
+    const pl = L.polyline(ls, { color: '#E09F67', weight: 4, opacity: 1 }).addTo(map);
     return pl.getBounds();
   }
   const c = o.g.centro || [-22.5, -48.5];
-  L.circle(c, { radius: o.g.raio || 60000, color: '#E8833A', weight: 2, fillOpacity: .1, dashArray: '6 6' }).addTo(map);
+  L.circle(c, { radius: o.g.raio || 60000, color: '#E09F67', weight: 2, fillOpacity: .1, dashArray: '6 6' }).addTo(map);
   return L.latLng(c).toBounds((o.g.raio || 60000) * 2.2);
 }
 function mapaConc(el, box, o) {
