@@ -107,6 +107,11 @@ ul.q{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-
 #modal .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);gap:12px}
 #modal .bar button{font:inherit;background:transparent;color:var(--hi);border:1px solid #2E3845;border-radius:8px;padding:6px 12px;cursor:pointer}
 #bigmap{flex:1}
+.svcs{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.svcs li{font-size:12px;color:#C9CFD7;border:1px solid #2E3845;border-radius:999px;padding:3px 10px}
+.csub{font-size:13px;color:var(--mut2);line-height:1.5;margin:-4px 0 0}
+.cmeta{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.cmeta b{color:var(--hi);font-weight:500}
 footer{border-top:1px solid var(--line);margin-top:56px;padding-block:32px 48px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut)}
 </style>
 </head>
@@ -176,6 +181,10 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-block:32px 48px;
     <div class="sec-h"><div><span class="mono">03 · RODOVIAS</span><h2 class="serif">Fiscalização de obra rodoviária</h2></div></div>
     <div class="panel" id="marginais"></div>
     <div class="sec-h"><div><h2 class="serif">Monitoração, fiscalização e supervisão</h2><p class="note">Levantamentos de campo e supervisão em concessões federais (ANTT) e estaduais (DER/SP), todos concluídos.</p></div></div>
+    <div class="sec-h" style="margin-top:8px"><div><h2 class="serif" style="font-size:30px">Concessões onde atuei</h2><p class="note">Trecho de cada concessão no satélite. Clique no mapa para mover e dar zoom.</p></div><div class="filtros" id="f-conc"></div></div>
+    <div class="grid" id="cards-conc"></div>
+    <p class="note" style="font-size:11px;margin:-8px 0 24px">Traçados: © colaboradores do OpenStreetMap (ODbL), aproximados ao trecho concedido.</p>
+
     <div class="g2">
       <div class="panel"><h3>Serviços por tipo</h3><div class="hbar" id="ch-serv"></div></div>
       <div class="panel"><h3>Empresas</h3><p class="note">Por quem os serviços foram executados.</p><div class="tbox"><table id="tb-emp"><thead><tr><th>Empresa</th><th class="num">Serviços</th><th>Período</th></tr></thead><tbody></tbody></table></div></div>
@@ -289,7 +298,7 @@ function ampliar(o) {
   $('modaltitle').textContent = o.obra + ' · ' + o.municipio + ' / SP';
   $('modal').classList.add('on');
   if (!big) { big = L.map('bigmap'); big.attributionControl.setPrefix('Leaflet'); camadas(big); }
-  big.eachLayer((l) => { if (l instanceof L.CircleMarker || l instanceof L.Circle) big.removeLayer(l); });
+  big.eachLayer((l) => { if (l instanceof L.Path) big.removeLayer(l); });
   marcador(big, o);
   big.setView([o.loc.lat, o.loc.lon], o.loc.tipo === 'obra' ? 16 : 14);
   setTimeout(() => big.invalidateSize(), 50);
@@ -383,7 +392,86 @@ function rodovias() {
   document.querySelectorAll('#tb-conc [data-sort]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.sort; st.d = st.k === k ? -st.d : (k === 'concessao' ? 1 : -1); st.k = k; drawC(); }));
   $('q-conc').addEventListener('input', (e) => { st.q = e.target.value.toLowerCase(); drawC(); });
   $('q-serv').addEventListener('input', (e) => { st.s = e.target.value.toLowerCase(); drawS(); });
-  drawC(); drawS();
+  drawC(); drawS(); cardsConc(R);
+}
+const CONC_URLS = ['concessoes.json', 'https://ruittercosta.com.br/portfolio/concessoes.json'];
+function decPoly(str) {
+  const out = []; let i = 0, lat = 0, lon = 0;
+  while (i < str.length) {
+    for (const k of [0, 1]) { let r = 0, sh = 0, b; do { b = str.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32); const d = r & 1 ? ~(r >> 1) : r >> 1; if (k) lon += d; else lat += d; }
+    out.push([lat / 1e4, lon / 1e4]);
+  }
+  return out;
+}
+async function cardsConc(R) {
+  const box = $('cards-conc'); let G = null;
+  for (const u of CONC_URLS) { try { const r = await fetch(u); if (r.ok) { G = await r.json(); break; } } catch (e) { /* tenta o próximo */ } }
+  if (!G) { box.innerHTML = '<p class="note">Mapas das concessões indisponíveis no momento.</p>'; return; }
+  const cm = new Map(); R.forEach((r) => { const g = cm.get(r.concessao) || []; g.push(r); cm.set(r.concessao, g); });
+  const lista = [...cm].map(([c, v]) => {
+    const uf = new Set(); v.forEach((r) => String(r.estados).split(',').map((s) => s.trim()).filter(Boolean).forEach((s) => uf.add(s)));
+    const an = v.map((r) => Number(r.ano)); const x = Math.min(...an), y = Math.max(...an);
+    return { c, v, uf: [...uf].sort(), anos: x === y ? String(x) : x + ' a ' + y, km: Number(v[0].extensao_km), g: G[c] || {} };
+  }).sort((a, b) => b.v.length - a.v.length || a.c.localeCompare(b.c));
+  const ufs = [...new Set(lista.flatMap((o) => o.uf))].sort();
+  const fb = $('f-conc'); let sel = 'Todos';
+  fb.innerHTML = ['Todos', ...ufs].map((u) => '<button aria-pressed="' + (u === sel) + '">' + u + '</button>').join('');
+  const obs = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { obs.unobserve(e.target); e.target.__init(); } }), { rootMargin: '200px' }) : null;
+  const draw = () => {
+    box.innerHTML = '';
+    lista.filter((o) => sel === 'Todos' || o.uf.includes(sel)).forEach((o) => {
+      const sv = [...new Set(o.v.map((r) => r.servico))];
+      const card = document.createElement('article'); card.className = 'card';
+      card.innerHTML = '<div class="mapbox"><div class="map"></div><span class="loc">' + (o.g.linhas ? 'Trecho da concessão' : 'Região de atuação') + '</span>' +
+        '<div class="maptools"><button class="amp" type="button" aria-label="Ampliar mapa">Ampliar</button></div><span class="dica">Clique para mover e dar zoom</span></div>' +
+        '<div class="cbody"><div class="row"><h3>' + esc(o.c) + '</h3><span class="pill">Concluído</span></div>' +
+        '<p class="csub">' + esc(o.g.rod || o.uf.join(', ')) + '</p>' +
+        '<div class="cmeta"><span><b>' + nf1.format(o.km) + '</b> km</span><span><b>' + o.v.length + '</b> ' + (o.v.length > 1 ? 'serviços' : 'serviço') + '</span><span>' + esc(o.uf.join(', ')) + '</span><span>' + esc(o.anos) + '</span></div>' +
+        '<ul class="svcs">' + sv.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul></div>';
+      box.append(card);
+      const mb = card.querySelector('.mapbox');
+      mb.__init = () => mapaConc(card.querySelector('.map'), mb, o);
+      if (obs) obs.observe(mb); else mb.__init();
+      card.querySelector('.amp').addEventListener('click', (e) => { e.stopPropagation(); ampliarConc(o); });
+    });
+  };
+  fb.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; sel = b.textContent; fb.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); draw(); });
+  draw();
+}
+function camadaConc(map, o) {
+  if (o.g.linhas) {
+    const ls = o.g.linhas.map(decPoly);
+    L.polyline(ls, { color: '#0E1217', weight: 7, opacity: .7 }).addTo(map);
+    const pl = L.polyline(ls, { color: '#E8833A', weight: 4, opacity: 1 }).addTo(map);
+    return pl.getBounds();
+  }
+  const c = o.g.centro || [-22.5, -48.5];
+  L.circle(c, { radius: o.g.raio || 60000, color: '#E8833A', weight: 2, fillOpacity: .1, dashArray: '6 6' }).addTo(map);
+  return L.latLng(c).toBounds((o.g.raio || 60000) * 2.2);
+}
+function mapaConc(el, box, o) {
+  if (!window.L) { box.querySelector('.dica').textContent = 'Mapa indisponível'; return; }
+  const map = L.map(el, { zoomControl: false, scrollWheelZoom: false, dragging: false, touchZoom: false, doubleClickZoom: false, zoomSnap: .25 });
+  map.attributionControl.setPrefix('Leaflet');
+  camadas(map); const bd = camadaConc(map, o);
+  map.fitBounds(bd, { padding: [18, 18] });
+  setTimeout(() => { map.invalidateSize(); map.fitBounds(bd, { padding: [18, 18] }); }, 60);
+  box.addEventListener('click', () => {
+    if (box.classList.contains('ativo')) return;
+    box.classList.add('ativo'); map.dragging.enable(); map.touchZoom.enable(); map.scrollWheelZoom.enable(); map.doubleClickZoom.enable();
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+  });
+  box.addEventListener('mouseleave', () => map.scrollWheelZoom.disable());
+  box.addEventListener('mouseenter', () => { if (box.classList.contains('ativo')) map.scrollWheelZoom.enable(); });
+}
+function ampliarConc(o) {
+  if (!window.L) return;
+  $('modaltitle').textContent = o.c + ' · ' + (o.g.rod || o.uf.join(', '));
+  $('modal').classList.add('on');
+  if (!big) { big = L.map('bigmap'); big.attributionControl.setPrefix('Leaflet'); camadas(big); }
+  big.eachLayer((l) => { if (l instanceof L.Path) big.removeLayer(l); });
+  const bd = camadaConc(big, o);
+  setTimeout(() => { big.invalidateSize(); big.fitBounds(bd, { padding: [30, 30] }); }, 50);
 }
 function trajetoria() {
   $('timeline').innerHTML = [...D.trajetoria].sort((a, b) => Number(b.ordem) - Number(a.ordem)).map((s) =>
