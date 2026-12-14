@@ -107,6 +107,14 @@ ul.q{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-
 #modal .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);gap:12px}
 #modal .bar button{font:inherit;background:transparent;color:var(--hi);border:1px solid #2E3845;border-radius:8px;padding:6px 12px;cursor:pointer}
 #bigmap{flex:1}
+.ctag{align-self:flex-start;font-size:12px;font-weight:600;color:#14110D;background:var(--cu-g);border-radius:999px;padding:4px 12px;margin:2px 0}
+.contratos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;margin-bottom:56px}
+.contratos .panel{gap:10px}
+.contratos .v{font-family:Fraunces,serif;font-weight:300;font-size:46px;line-height:1;color:var(--cu)}
+.contratos .v small{font-family:Inter,sans-serif;font-size:15px;color:var(--mut);margin-left:6px}
+.contratos h4{margin:4px 0 0;font-size:16px;font-weight:600;color:var(--hi)}
+.contratos p{margin:0;font-size:13px;color:var(--mut2);line-height:1.5}
+.sobre{font-size:16px;line-height:1.7;color:var(--mut2);max-width:80ch;margin:-24px 0 40px}
 .ugmap{display:flex;flex-wrap:wrap;gap:32px;align-items:center}
 .ugsvg{flex:1 1 460px;min-width:0}
 .ugsvg svg{width:100%;height:auto;display:block;overflow:visible}
@@ -151,17 +159,23 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-block:32px 48px;
         <span class="mono">PORTFÓLIO TÉCNICO · CRT/SP ATIVO</span>
         <h1 class="serif">Ruitter<br>Sousa Costa</h1>
         <p>Planejamento, gestão e fiscalização de obras de infraestrutura, garantindo conformidade técnica, prazo e qualidade em saneamento, barragens e rodovias.</p>
-        <div class="btns"><button class="btn pri" data-go="san">Ver obras</button><a class="btn" href="mailto:contato@ruittercosta.com.br">contato@ruittercosta.com.br</a></div>
+        <div class="btns"><button class="btn pri" data-go="san">Ver obras</button><a class="btn" href="mailto:contato@ruittercosta.com.br">contato@ruittercosta.com.br</a><a class="btn" href="https://www.linkedin.com/in/ruittercosta" target="_blank" rel="noopener">LinkedIn</a></div>
       </div>
       <div class="panel" style="border-radius:20px;padding:32px;gap:10px">
         <span class="mono" style="color:var(--mut)">REDE FISCALIZADA · ÁGUA E ESGOTO</span>
         <div style="display:flex;align-items:baseline;gap:10px"><span class="serif" id="km" style="font-size:96px;line-height:1;color:var(--hi)">-</span><span style="font-size:20px;color:var(--mut)">km</span></div>
         <div class="split" id="kmsplit" style="margin-top:12px"></div>
         <div class="legend"><span><b style="background:var(--esg-g)"></b>Esgoto</span><span><b style="background:var(--agu-g)"></b>Água</span><span id="kmnote"></span></div>
-        <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:16px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="serif" id="kmrod" style="font-size:44px;line-height:1;color:var(--hi)">-</span><span style="font-size:14px;color:var(--mut)">km de rodovias monitorados</span></div>
+        <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:16px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="serif" id="kmrod" style="font-size:44px;line-height:1;color:var(--hi)">-</span><span style="font-size:14px;color:var(--mut)">km de rodovias inspecionados</span></div>
       </div>
     </section>
     <section class="kpis" id="kpis"></section>
+    <section class="contratos" aria-label="Contratos de referência">
+      <div class="panel"><span class="mono">SABESP · ATUAL</span><div class="v">R$ 400<small>milhões</small></div><h4>Programa de Universalização do Saneamento, Lote 02</h4><p>Fiscalização em 38 municípios do interior paulista, pelo Consórcio Gerenciador Norte.</p></div>
+      <div class="panel"><span class="mono" style="color:var(--mut)">SP ÁGUAS · 2024 A 2026</span><div class="v">R$ 18<small>milhões</small></div><h4>Fiscalização de barragens e outorgas</h4><p>Diretoria da Bacia do Baixo Tietê, UGRHIs 13, 16 e 19.</p></div>
+      <div class="panel"><span class="mono" style="color:var(--mut)">ANTT · 2022 A 2023</span><div class="v">R$ 9<small>milhões</small></div><h4>Supervisão rodoviária da BR-153/SP</h4><p>Acompanhamento do contrato de concessão federal frente ao PER.</p></div>
+    </section>
+    
     <div class="g2">
       <div class="panel"><h3>Rede por obra de saneamento</h3><p class="note">Extensão de projeto, em metros, por sistema.</p><div class="legend"><span><b style="background:var(--esg-g)"></b>Esgoto</span><span><b style="background:var(--agu-g)"></b>Água</span></div><div class="hbar" id="ch-obra"></div></div>
       <div class="panel"><h3>Serviços rodoviários por ano</h3><p class="note">Levantamentos e supervisões entregues.</p><div class="vbar" id="ch-ano"></div></div>
@@ -172,7 +186,7 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-block:32px 48px;
   <!-- SANEAMENTO -->
   <main id="p-san" class="page" hidden>
     <div class="sec-h">
-      <div><span class="mono">01 · SANEAMENTO</span><h2 class="serif">Universalização Lote 02 · Sabesp</h2><p class="note">Fiscalização técnica e de SST, medição, mapeamento de riscos, análise de projetos e liberação de frentes.</p></div>
+      <div><span class="mono">01 · SANEAMENTO</span><h2 class="serif">Universalização Lote 02 · Sabesp</h2><p class="note">Fiscalização do contrato de R$ 400 milhões do Programa de Universalização do Saneamento, Lote 02, em 38 municípios do interior paulista, pelo Consórcio Gerenciador Norte (Concremat, Hidroconsult e Planal Engenharia). Medições, avanço físico frente aos marcos contratuais, riscos e interferências, conformidade técnica e SST, com autonomia para liberar ou paralisar frentes.</p></div>
       <div class="filtros" role="group" aria-label="Filtrar obras"><button data-f="todas" aria-pressed="true">Todas</button><button data-f="Esgoto" aria-pressed="false">Esgoto</button><button data-f="Água" aria-pressed="false">Água</button></div>
     </div>
     <div class="grid" id="obras"></div>
@@ -187,7 +201,7 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-block:32px 48px;
 
   <!-- RECURSOS HÍDRICOS -->
   <main id="p-rh" class="page" hidden>
-    <div class="sec-h"><div><span class="mono">02 · RECURSOS HÍDRICOS</span><h2 class="serif">Barragens e outorgas · SP Águas</h2><p class="note">Diretoria da Bacia do Baixo Tietê (DBBT), que reúne as UGHRIs 13 (Tietê/Jacaré), 16 (Tietê/Batalha) e 19 (Baixo Tietê). Vistorias de segurança de barragens e de usos de recursos hídricos outorgados, com análise de PSB (Plano de Segurança de Barragens), classificação e reclassificação de barragens e estudos hidrológicos.</p></div></div>
+    <div class="sec-h"><div><span class="mono">02 · RECURSOS HÍDRICOS</span><h2 class="serif">Barragens e outorgas · SP Águas</h2><p class="note">Contrato de R$ 18 milhões de fiscalização da SP Águas, na Diretoria da Bacia do Baixo Tietê (DBBT), que reúne as UGRHIs 13 (Tietê/Jacaré), 16 (Tietê/Batalha) e 19 (Baixo Tietê). Inspeção de barragens e de usos de recursos hídricos outorgados, análise de PSB (Plano de Segurança de Barragens), classificação e reclassificação de barragens e apoio a estudos hidrológicos.</p></div></div>
     <section class="kpis" id="kpis-rh"></section>
     <div class="panel" style="margin-bottom:20px"><h3>UGRHIs de atuação</h3><p class="note">Diretoria da Bacia do Baixo Tietê (DBBT), SP Águas. Em dourado, as UGRHIs onde atuei.</p>
       <div class="ugmap"><div id="mapa-ug" class="ugsvg"></div><div class="ugside"><div id="ug-info" class="ugname"></div><ul class="uglist" id="ug-list"></ul><div class="uglegend"><span><i></i>Limites das 22 UGRHIs</span></div></div></div>
@@ -199,7 +213,7 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-block:32px 48px;
   <main id="p-rod" class="page" hidden>
     <div class="sec-h"><div><span class="mono">03 · RODOVIAS</span><h2 class="serif">Fiscalização de obra rodoviária</h2></div></div>
     <div class="panel" id="marginais"></div>
-    <div class="sec-h"><div><h2 class="serif">Monitoração, fiscalização e supervisão</h2><p class="note">Levantamentos de campo e supervisão em concessões federais (ANTT) e estaduais (DER/SP), todos concluídos.</p></div></div>
+    <div class="sec-h"><div><h2 class="serif">Monitoração, fiscalização e supervisão</h2><p class="note">Monitoração, supervisão e fiscalização em 27 concessões de 12 estados e do Distrito Federal, com contrato direto com a ANTT, contratos ligados ao DER/SP e concessionárias. Todos concluídos.</p></div></div>
     <div class="sec-h" style="margin-top:8px"><div><h2 class="serif" style="font-size:30px">Concessões onde atuei</h2></div><div class="filtros" id="f-conc"></div></div>
     <div class="grid" id="cards-conc"></div>
     <p class="note" style="font-size:11px;margin:-8px 0 24px">Traçados: © colaboradores do OpenStreetMap (ODbL), aproximados ao trecho concedido.</p>
@@ -216,11 +230,11 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-block:32px 48px;
 
   <!-- TRAJETÓRIA -->
   <main id="p-traj" class="page" hidden>
-    <div class="sec-h"><div><span class="mono">04 · TRAJETÓRIA</span><h2 class="serif">Linha do tempo</h2></div></div>
+    <div class="sec-h"><div><span class="mono">04 · TRAJETÓRIA</span><h2 class="serif">Evolução profissional</h2><p class="note">De apontador de campo a fiscal de um contrato de R$ 400 milhões: 8 anos ampliando escopo, autonomia e responsabilidade em infraestrutura.</p></div></div>
     <div class="tl" id="timeline"></div>
     <div class="g2" style="margin-top:24px">
-      <div class="panel"><h3>Formação e registros</h3><ul class="q"><li>Técnico em Edificações, CRT/SP Ativo</li><li>Técnico em Segurança do Trabalho, MTE nº 0143021/SP</li><li>Engenharia Civil (bacharelado), cursando</li><li>Segurança do Trabalho (graduação), cursando</li></ul></div>
-      <div class="panel"><h3>Competências</h3><ul class="q"><li>Fiscalização de obras e conformidade técnica</li><li>SST em frentes de obra e mapeamento de riscos</li><li>Medição, RDO e acompanhamento de contrato</li><li>Análise de projetos de SES/SAA · AutoCAD</li><li>Inspeção e monitoração rodoviária (drenagem, sinalização, faixa de domínio)</li><li>Segurança de barragens: análise de PSB, classificação e reclassificação</li><li>Estudos hidrológicos</li></ul></div>
+      <div class="panel"><h3>Formação e registros</h3><ul class="q"><li>Técnico em Edificações, CRT/SP Ativo</li><li>Técnico em Segurança do Trabalho, MTE nº 0143021/SP</li><li>Engenharia Civil (bacharelado), cursando</li><li>Segurança do Trabalho (graduação), cursando</li><li>Extensão em Monitoração dos Elementos da Faixa de Domínio da Rodovia</li></ul></div>
+      <div class="panel"><h3>Competências</h3><ul class="q"><li>Planejamento e controle de obras: avanço físico e marcos contratuais</li><li>Medição de obras e gestão de contratos</li><li>Fiscalização de obras e conformidade técnica</li><li>SST em frentes de obra, com liberação e paralisação de frentes</li><li>Mapeamento de riscos e interferências</li><li>Segurança de barragens: análise de PSB, classificação e reclassificação</li><li>Supervisão de concessões rodoviárias (PER, faixa de domínio)</li><li>Capacitação de fiscais e equipes (Obrasoft, ICERP)</li><li>Análise de projetos de SES/SAA, AutoCAD e geoprocessamento</li></ul></div>
     </div>
   </main>
 
@@ -341,7 +355,7 @@ function geral() {
   const rh = Object.fromEntries(D.recursos_hidricos.map((r) => [r.id, Number(r.qtd)]));
   const uf = new Set(); D.rodovias.forEach((r) => String(r.estados).split(',').forEach((s) => s.trim() && uf.add(s.trim())));
   const conc = new Set(D.rodovias.map((r) => r.concessao)).size;
-  $('kpis').innerHTML = [[nTipo(obras), 'obras de saneamento'], [rh.barragens, 'barragens fiscalizadas'], [rh.outorgas, 'usos de outorga'], [D.rodovias.length, 'serviços rodoviários'], [conc, 'concessões em ' + uf.size + ' UFs']]
+  $('kpis').innerHTML = [[8, 'anos em infraestrutura'], [nTipo(obras), 'obras de saneamento'], [rh.barragens, 'barragens fiscalizadas'], [rh.outorgas, 'usos de outorga'], [D.rodovias.length, 'serviços rodoviários'], [conc, 'concessões em ' + uf.size + ' UFs']]
     .map(([v, t]) => '<div><strong>' + nf0.format(v) + '</strong><span>' + t + '</span></div>').join('');
   hbar($('ch-obra'), obras, 'obra', [{ key: 'esgoto_m', color: 'var(--esg-g)' }, { key: 'agua_m', color: 'var(--agu-g)' }], (v) => nf0.format(v));
   const ano = new Map(); D.rodovias.forEach((r) => ano.set(String(r.ano), (ano.get(String(r.ano)) || 0) + 1));
@@ -536,9 +550,18 @@ function ampliarConc(o) {
   const bd = camadaConc(big, o);
   setTimeout(() => { big.invalidateSize(); big.fitBounds(bd, { padding: [30, 30] }); }, 50);
 }
+const TRAJ = [
+  { per: 'Desde mai/2026 (atual)', now: true, cargo: 'Técnico em Edificações Fiscal', org: 'Sabesp · Consórcio Gerenciador Norte (Concremat, Hidroconsult e Planal Engenharia)', nivel: 'Fiscalização de contrato', valor: 'Contrato de R$ 400 milhões', txt: 'Fiscalização do Programa de Universalização do Saneamento, Lote 02, em 38 municípios do interior paulista: medições, avanço físico frente aos marcos contratuais, riscos e interferências, conformidade técnica e SST, com autonomia para liberar ou paralisar frentes. Capacitação de novos fiscais e da equipe da contratada no Obrasoft e no ICERP.' },
+  { per: 'Fev/2026 a mai/2026', cargo: 'Fiscal de Obras', org: 'ViaRondon Concessionária de Rodovia', nivel: 'Fiscalização multidisciplinar', txt: 'Implantação das Marginais de Birigui (SP-300, km 516 a 519), com várias frentes simultâneas: terraplenagem, pavimentação, drenagem superficial e profunda e OAC. Ciclo encerrado por convite para a Sabesp, com maior responsabilidade.' },
+  { per: 'Nov/2024 a fev/2026', cargo: 'Técnico Civil Pleno', org: 'SP Águas · Diretoria da Bacia do Baixo Tietê', nivel: 'Segurança de barragens', valor: 'Contrato de R$ 18 milhões', txt: '173 barragens e 259 usos de recursos hídricos outorgados fiscalizados nas UGRHIs 13, 16 e 19. Análise de PSB, classificação e reclassificação de barragens, apoio a estudos hidrológicos e relatórios técnicos regulatórios. Contrato de 12 meses prorrogado por mais 4.' },
+  { per: 'Jan/2024 a nov/2024', cargo: 'Encarregado de Campo', org: 'Crasvia Engenharia', nivel: 'Coordenação de equipes', txt: 'Coordenação de equipes técnicas e operacionais, controle de cronogramas físicos, prazos, qualidade e produtividade das frentes, com interface entre campo, administrativo e gestão contratual.' },
+  { per: 'Fev/2022 a mar/2023', cargo: 'Técnico de Supervisão Rodoviária', org: 'ANTT · Imtraff Engenharia e Mobilidade', nivel: 'Supervisão de concessão federal', valor: 'Contrato de R$ 9 milhões', txt: 'Supervisão do contrato de concessão da BR-153/SP: inconformidades frente ao PER, vistoria de obras entregues pelo DNIT e relatórios técnicos semanais e mensais à ANTT.' },
+  { per: 'Jul/2020 a jan/2024', cargo: 'Responsável Técnico', org: 'Grupo RC Engenharia e Consultoria', nivel: 'Responsabilidade técnica', txt: 'Vistorias, laudos e projetos de regularização. Gestão e execução de contratos de monitoração rodoviária e fiscalização de obras de infraestrutura para Bureau Veritas, Maubertec, EGATI e Mapper.' },
+  { per: 'Mar/2019 a jul/2020', cargo: 'Apontador de Campo', org: 'EGATI Engenharia', nivel: 'Liderança de equipe de campo', txt: 'Liderança de equipe de campo em monitoração rodoviária: sinalização, dispositivos de segurança (EPS), drenagem e OAC, e faixa de domínio.' },
+];
 function trajetoria() {
-  $('timeline').innerHTML = [...D.trajetoria].sort((a, b) => Number(b.ordem) - Number(a.ordem)).map((s) =>
-    '<div class="s' + (/atual/i.test(s.periodo) ? ' now' : '') + '"><span class="mono" style="color:' + (/atual/i.test(s.periodo) ? 'var(--cu)' : 'var(--mut)') + '">' + esc(String(s.periodo).toUpperCase()) + '</span><h3>' + esc(s.area) + '</h3><p style="color:var(--fg)">' + esc(s.papel) + '</p><p>Clientes: ' + esc(s.clientes) + '</p><p>' + esc(s.detalhe) + '</p></div>').join('');
+  $('timeline').innerHTML = TRAJ.map((s) =>
+    '<div class="s' + (s.now ? ' now' : '') + '"><span class="mono" style="color:' + (s.now ? 'var(--cu)' : 'var(--mut)') + '">' + esc(s.per.toUpperCase()) + ' · ' + esc(s.nivel.toUpperCase()) + '</span><h3>' + esc(s.cargo) + '</h3><p style="color:var(--fg)">' + esc(s.org) + '</p>' + (s.valor ? '<span class="ctag">' + esc(s.valor) + '</span>' : '') + '<p>' + esc(s.txt) + '</p></div>').join('');
 }
 const SEC = { geral, san: saneamento, rh: recursos, rod: rodovias, traj: trajetoria };
 const IDS = { geral: 'visao-geral', san: 'saneamento', rh: 'recursos-hidricos', rod: 'rodovias', traj: 'trajetoria' };
