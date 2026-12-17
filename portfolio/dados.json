@@ -110,6 +110,7 @@
    "asfalto_m": "4408.65",
    "terra_m": "477.96",
    "aereo_m": "0",
+   "mnd_m": "364.20",
    "situacao": "Finalizado"
   },
   {
@@ -222,6 +223,7 @@
    "asfalto_m": "0",
    "terra_m": "9614.69",
    "aereo_m": "0",
+   "mnd_m": "9614.69",
    "situacao": "Finalizado"
   },
   {
