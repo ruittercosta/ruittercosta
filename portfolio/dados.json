@@ -209,6 +209,22 @@
    "situacao": "Finalizado"
   },
   {
+   "id": "B1-AAT",
+   "obra": "Encontro das Águas",
+   "municipio": "Turiúba",
+   "sistema": "Água",
+   "componente": "Adutora de água tratada",
+   "extensao_m": "9614.69",
+   "pvc_m": "0",
+   "pvco_m": "0",
+   "fofo_m": "78.68",
+   "pead_m": "9536.01",
+   "asfalto_m": "0",
+   "terra_m": "9614.69",
+   "aereo_m": "0",
+   "situacao": "Finalizado"
+  },
+  {
    "id": "TJ-ESG",
    "obra": "Tijuco",
    "municipio": "Monte Alto",
