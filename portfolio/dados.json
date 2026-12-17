@@ -301,9 +301,9 @@
    "pvco_m": "0",
    "fofo_m": "0",
    "pead_m": "0",
-   "asfalto_m": "",
-   "terra_m": "",
-   "aereo_m": "",
+   "asfalto_m": "0",
+   "terra_m": "449.63",
+   "aereo_m": "0",
    "situacao": "Finalizado"
   },
   {
@@ -349,9 +349,9 @@
    "pvco_m": "0",
    "fofo_m": "0",
    "pead_m": "0",
-   "asfalto_m": "",
-   "terra_m": "",
-   "aereo_m": "",
+   "asfalto_m": "0",
+   "terra_m": "346.03",
+   "aereo_m": "0",
    "situacao": "Finalizado"
   },
   {
