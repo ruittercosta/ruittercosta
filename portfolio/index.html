@@ -198,8 +198,9 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-block:32px 48px;
       <div class="panel"><h3>Tubulação por material</h3><p class="note">Metros de tubo previstos nos projetos.</p><div class="hbar" id="ch-mat"></div></div>
       <div class="panel"><h3>Tipo de pavimento sobre a vala</h3><p class="note">Define recomposição asfáltica e cuidados de SST na frente de obra.</p><div class="hbar" id="ch-pav"></div></div>
     </div>
+    <div class="panel" style="margin-bottom:20px"><h3>Método construtivo</h3><p class="note">Vala a céu aberto (VCA) e método não destrutivo (MND), em metros de rede.</p><div class="hbar" id="ch-met"></div></div>
     <div class="panel"><h3>Quadro resumo dos projetos</h3><p class="note">Extensão de cada rede, metros por material e por tipo de pavimento, conforme os quadros resumo das plantas aprovadas.</p>
-      <div class="tbox"><table id="tb-san"><thead><tr><th>Obra</th><th>Componente</th><th class="num">Extensão (m)</th><th class="num hide-sm">PVC</th><th class="num hide-sm">PVC-O</th><th class="num hide-sm">FoFo</th><th class="num hide-sm">PEAD</th><th class="num hide-sm">Asfalto</th><th class="num hide-sm">Terra</th><th class="num hide-sm">Aéreo</th></tr></thead><tbody></tbody></table></div>
+      <div class="tbox"><table id="tb-san"><thead><tr><th>Obra</th><th>Componente</th><th class="num">Extensão (m)</th><th class="num hide-sm">PVC</th><th class="num hide-sm">PVC-O</th><th class="num hide-sm">FoFo</th><th class="num hide-sm">PEAD</th><th class="num hide-sm">Asfalto</th><th class="num hide-sm">Terra</th><th class="num hide-sm">Aéreo</th><th class="num hide-sm">MND</th></tr></thead><tbody></tbody></table></div>
     </div>
   </main>
 
@@ -293,11 +294,11 @@ function fill(tb, rows, cols) {
 function porObra(rows) {
   const m = new Map();
   rows.forEach((r) => {
-    const o = m.get(r.obra) || { obra: r.obra, municipio: r.municipio, esgoto_m: 0, agua_m: 0, total_m: 0, pvc_m: 0, pvco_m: 0, fofo_m: 0, pead_m: 0, asfalto_m: 0, terra_m: 0, aereo_m: 0, ni_m: 0, fin: true };
+    const o = m.get(r.obra) || { obra: r.obra, municipio: r.municipio, esgoto_m: 0, agua_m: 0, total_m: 0, pvc_m: 0, pvco_m: 0, fofo_m: 0, pead_m: 0, asfalto_m: 0, terra_m: 0, aereo_m: 0, ni_m: 0, mnd_m: 0, fin: true };
     const e = Number(r.extensao_m || 0);
     if (r.sistema === 'Esgoto') o.esgoto_m += e; else o.agua_m += e;
     o.total_m += e; if (r.situacao !== 'Finalizado') o.fin = false;
-    ['pvc_m', 'pvco_m', 'fofo_m', 'pead_m', 'asfalto_m', 'terra_m', 'aereo_m'].forEach((k) => { o[k] += Number(r[k] || 0); });
+    ['pvc_m', 'pvco_m', 'fofo_m', 'pead_m', 'asfalto_m', 'terra_m', 'aereo_m', 'mnd_m'].forEach((k) => { o[k] += Number(r[k] || 0); });
     if (['asfalto_m', 'terra_m', 'aereo_m'].every((k) => String(r[k] ?? '').trim() === '')) o.ni_m += e;
     m.set(r.obra, o);
   });
@@ -384,7 +385,7 @@ function saneamento() {
         '<div class="tot">' + nf2.format(r2(o.total_m)) + ' <small>m de rede</small></div>' +
         '<div class="split" style="height:6px"><div style="width:' + (o.esgoto_m / o.total_m * 100) + '%;background:var(--esg-g)"></div><div style="width:' + (o.agua_m / o.total_m * 100) + '%;background:var(--agu-g)"></div></div>' +
         '<dl>' + lin('Esgoto', o.esgoto_m) + lin('Água', o.agua_m) + lin('Tubo PVC', o.pvc_m) + lin('Tubo PVC-O', o.pvco_m) + lin('Tubo ferro fundido', o.fofo_m) + lin('Tubo PEAD', o.pead_m) +
-        lin('Trecho em asfalto', o.asfalto_m) + lin('Trecho em terra', o.terra_m) + lin('Trecho aéreo', o.aereo_m) + lin('Pavimento não informado', o.ni_m) + '</dl></div>';
+        lin('Trecho em asfalto', o.asfalto_m) + lin('Trecho em terra', o.terra_m) + lin('Trecho aéreo', o.aereo_m) + lin('Pavimento não informado', o.ni_m) + lin('Vala a céu aberto (VCA)', o.total_m - o.mnd_m) + lin('Método não destrutivo (MND)', o.mnd_m) + '</dl></div>';
       box.append(card);
       miniMapa(card.querySelector('.map'), card.querySelector('.mapbox'), o);
       card.querySelector('.amp').addEventListener('click', (e) => { e.stopPropagation(); ampliar(o); });
@@ -398,8 +399,10 @@ function saneamento() {
   hbar($('ch-mat'), [['PVC', s('pvc_m')], ['PVC-O (adutora)', s('pvco_m')], ['Ferro fundido', s('fofo_m')], ['PEAD', s('pead_m')]].filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).map(([n, v]) => ({ n, v })), 'n', [{ key: 'v', color: 'var(--neu)' }], (v) => nf0.format(v) + ' m');
   const ni = r2(san.filter((r) => ['asfalto_m', 'terra_m', 'aereo_m'].every((k) => String(r[k] ?? '').trim() === '')).reduce((a, r) => a + Number(r.extensao_m || 0), 0));
   hbar($('ch-pav'), [['Asfalto', s('asfalto_m')], ['Terra', s('terra_m')], ['Aéreo', s('aereo_m')], ['Não informado', ni]].filter((x) => x[1] > 0).map(([n, v]) => ({ n, v })), 'n', [{ key: 'v', color: 'var(--neu)' }], (v) => nf0.format(v) + ' m');
+  const mnd = s('mnd_m');
+  hbar($('ch-met'), [['Vala a céu aberto (VCA)', r2(s('extensao_m') - mnd)], ['Método não destrutivo (MND)', mnd]].filter((x) => x[1] > 0).map(([n, v]) => ({ n, v })), 'n', [{ key: 'v', color: 'var(--neu)' }], (v) => nf0.format(v) + ' m');
   const n2 = (v) => Number(v) > 0 ? nf2.format(Number(v)) : '-';
-  fill($('tb-san'), san, [['obra'], ['componente'], ['extensao_m', n2, 'num'], ['pvc_m', n2, 'num hide-sm'], ['pvco_m', n2, 'num hide-sm'], ['fofo_m', n2, 'num hide-sm'], ['pead_m', n2, 'num hide-sm'], ['asfalto_m', n2, 'num hide-sm'], ['terra_m', n2, 'num hide-sm'], ['aereo_m', n2, 'num hide-sm']]);
+  fill($('tb-san'), san, [['obra'], ['componente'], ['extensao_m', n2, 'num'], ['pvc_m', n2, 'num hide-sm'], ['pvco_m', n2, 'num hide-sm'], ['fofo_m', n2, 'num hide-sm'], ['pead_m', n2, 'num hide-sm'], ['asfalto_m', n2, 'num hide-sm'], ['terra_m', n2, 'num hide-sm'], ['aereo_m', n2, 'num hide-sm'], ['mnd_m', n2, 'num hide-sm']]);
 }
 function recursos() {
   const rh = D.recursos_hidricos;
